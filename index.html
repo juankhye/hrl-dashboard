@@ -1,0 +1,2909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Hormel Foods (HRL) — Hedge Fund Research Dashboard</title>
+<meta name="description" content="Institutional-grade research dashboard for Hormel Foods Corp (NYSE: HRL) — business model, moat, financials, valuation, bull vs bear, risks." />
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+<style>
+  :root {
+    --bg-primary: #0a0e1a;
+    --bg-secondary: #111827;
+    --bg-card: #1a2236;
+    --bg-elevated: #232b42;
+    --border: #2a3454;
+    --border-light: #364263;
+    --text-primary: #e8ecf3;
+    --text-secondary: #a0aac0;
+    --text-muted: #6c7894;
+    --accent: #c8102e; /* Hormel red */
+    --accent-soft: #ff3854;
+    --accent-dim: rgba(200, 16, 46, 0.15);
+    --green: #10b981;
+    --green-soft: #34d399;
+    --red: #ef4444;
+    --yellow: #f59e0b;
+    --blue: #3b82f6;
+    --purple: #8b5cf6;
+    --gradient-bull: linear-gradient(135deg, #10b981 0%, #34d399 100%);
+    --gradient-bear: linear-gradient(135deg, #ef4444 0%, #f87171 100%);
+    --gradient-hormel: linear-gradient(135deg, #c8102e 0%, #ff3854 100%);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: var(--bg-primary); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 5px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--border-light); }
+
+  /* ===== NAV ===== */
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(10, 14, 26, 0.92);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 0;
+  }
+  .nav-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 800;
+    font-size: 18px;
+    letter-spacing: -0.5px;
+  }
+  .logo-mark {
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+    background: var(--gradient-hormel);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    color: white;
+    font-size: 14px;
+    box-shadow: 0 4px 16px rgba(200, 16, 46, 0.3);
+  }
+  .logo-text small {
+    display: block;
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 400;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-top: -2px;
+  }
+  .nav-links {
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    flex: 1;
+    justify-content: center;
+    max-width: 900px;
+  }
+  .nav-links::-webkit-scrollbar { display: none; }
+  .nav-links a {
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 8px 12px;
+    border-radius: 6px;
+    white-space: nowrap;
+    transition: all 0.2s;
+  }
+  .nav-links a:hover { color: var(--text-primary); background: var(--bg-card); }
+  .nav-cta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .nav-cta .ticker { color: var(--text-muted); font-size: 11px; }
+  .nav-cta .price { color: var(--text-primary); }
+  .nav-cta .change { color: var(--red); font-size: 12px; }
+
+  /* ===== HERO ===== */
+  .hero {
+    background:
+      radial-gradient(ellipse 80% 50% at 50% -10%, rgba(200, 16, 46, 0.25), transparent 70%),
+      radial-gradient(ellipse 60% 40% at 90% 50%, rgba(59, 130, 246, 0.1), transparent 70%),
+      var(--bg-primary);
+    padding: 64px 32px 80px;
+    border-bottom: 1px solid var(--border);
+  }
+  .hero-inner { max-width: 1400px; margin: 0 auto; }
+  .hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    background: var(--accent-dim);
+    border: 1px solid rgba(200, 16, 46, 0.3);
+    border-radius: 100px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    color: var(--accent-soft);
+    margin-bottom: 20px;
+  }
+  .hero-eyebrow span.dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--accent-soft);
+    box-shadow: 0 0 12px var(--accent-soft);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%,100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+  .hero h1 {
+    font-size: clamp(36px, 5vw, 64px);
+    font-weight: 800;
+    letter-spacing: -1.5px;
+    line-height: 1.05;
+    max-width: 1100px;
+    margin-bottom: 24px;
+    background: linear-gradient(135deg, #fff 0%, #a0aac0 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero h1 .accent {
+    background: var(--gradient-hormel);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero-sub {
+    font-size: 19px;
+    color: var(--text-secondary);
+    max-width: 800px;
+    margin-bottom: 48px;
+    line-height: 1.55;
+  }
+  .hero-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    max-width: 1200px;
+  }
+  .stat-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 22px 24px;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  .stat-card:hover { transform: translateY(-2px); border-color: var(--border-light); }
+  .stat-card .stat-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+  .stat-card .stat-value {
+    font-size: 32px;
+    font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: -1px;
+  }
+  .stat-card .stat-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 6px;
+  }
+  .stat-card.bull .stat-value { color: var(--green-soft); }
+  .stat-card.bear .stat-value { color: var(--red); }
+  .stat-card.warn .stat-value { color: var(--yellow); }
+  .stat-card.neutral .stat-value { color: var(--text-primary); }
+
+  /* ===== SECTIONS ===== */
+  .section {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 80px 32px;
+  }
+  .section-header {
+    margin-bottom: 48px;
+    max-width: 900px;
+  }
+  .section-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    color: var(--accent-soft);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .section-title {
+    font-size: clamp(28px, 4vw, 44px);
+    font-weight: 800;
+    letter-spacing: -1px;
+    line-height: 1.15;
+    margin-bottom: 16px;
+  }
+  .section-desc {
+    font-size: 17px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+
+  /* ===== CARDS ===== */
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    transition: border-color 0.2s;
+  }
+  .card:hover { border-color: var(--border-light); }
+  .card h3 {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 16px;
+  }
+  .card-grid {
+    display: grid;
+    gap: 20px;
+  }
+  .card-grid.cols-2 { grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); }
+  .card-grid.cols-3 { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+  .card-grid.cols-4 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+
+  /* ===== FIRST PRINCIPLES ===== */
+  .first-principles {
+    background: linear-gradient(135deg, var(--bg-card) 0%, var(--bg-elevated) 100%);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 48px;
+    position: relative;
+    overflow: hidden;
+  }
+  .first-principles::before {
+    content: '';
+    position: absolute;
+    top: -50%; right: -10%;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(200, 16, 46, 0.08), transparent 70%);
+    pointer-events: none;
+  }
+  .fp-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+    align-items: start;
+    position: relative;
+  }
+  .fp-grid h3 {
+    font-size: 22px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .fp-grid h3 .num {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    background: var(--accent-dim);
+    border: 1px solid rgba(200, 16, 46, 0.4);
+    color: var(--accent-soft);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .fp-grid p {
+    color: var(--text-secondary);
+    margin-bottom: 14px;
+    font-size: 15px;
+    line-height: 1.65;
+  }
+  .fp-grid p strong { color: var(--text-primary); }
+  .fp-grid ul {
+    list-style: none;
+    padding: 0;
+  }
+  .fp-grid ul li {
+    padding: 10px 0;
+    padding-left: 24px;
+    position: relative;
+    color: var(--text-secondary);
+    font-size: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .fp-grid ul li:last-child { border-bottom: none; }
+  .fp-grid ul li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--accent-soft);
+    font-weight: 700;
+  }
+  @media (max-width: 900px) {
+    .fp-grid { grid-template-columns: 1fr; }
+  }
+
+  /* ===== SEGMENTS ===== */
+  .segment-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s;
+  }
+  .segment-card:hover { transform: translateY(-3px); border-color: var(--accent); }
+  .segment-card .segment-tag {
+    display: inline-block;
+    padding: 4px 10px;
+    background: var(--accent-dim);
+    color: var(--accent-soft);
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-bottom: 14px;
+  }
+  .segment-card h3 {
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .segment-card .segment-share {
+    font-size: 48px;
+    font-weight: 800;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: -2px;
+    background: var(--gradient-hormel);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1;
+    margin: 12px 0;
+  }
+  .segment-card .segment-revenue {
+    color: var(--text-secondary);
+    font-size: 14px;
+    margin-bottom: 16px;
+  }
+  .segment-card p {
+    color: var(--text-secondary);
+    font-size: 14px;
+    line-height: 1.65;
+    margin-bottom: 14px;
+  }
+  .segment-card .segment-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-top: 12px;
+  }
+  .segment-card .segment-status.green {
+    background: rgba(16, 185, 129, 0.12);
+    color: var(--green-soft);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+  }
+  .segment-card .segment-status.red {
+    background: rgba(239, 68, 68, 0.12);
+    color: #fca5a5;
+    border: 1px solid rgba(239, 68, 68, 0.3);
+  }
+  .segment-card .segment-status.yellow {
+    background: rgba(245, 158, 11, 0.12);
+    color: #fcd34d;
+    border: 1px solid rgba(245, 158, 11, 0.3);
+  }
+  .segment-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    padding: 14px 0;
+    border-top: 1px solid var(--border);
+    margin-top: 16px;
+  }
+  .segment-metrics .seg-metric {
+    text-align: center;
+  }
+  .segment-metrics .seg-metric .val {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .segment-metrics .seg-metric .label {
+    font-size: 10px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-top: 2px;
+  }
+
+  /* ===== BRAND PORTFOLIO ===== */
+  .brand-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 12px;
+  }
+  .brand-tile {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    transition: all 0.2s;
+    cursor: pointer;
+  }
+  .brand-tile:hover {
+    border-color: var(--accent);
+    background: var(--bg-elevated);
+    transform: translateY(-2px);
+  }
+  .brand-tile .brand-name {
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+  }
+  .brand-tile .brand-cat {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .brand-tile .brand-tag {
+    display: inline-block;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-size: 10px;
+    font-weight: 600;
+    margin-top: 6px;
+  }
+  .tag-flagship { background: rgba(200, 16, 46, 0.15); color: var(--accent-soft); }
+  .tag-snacking { background: rgba(245, 158, 11, 0.15); color: var(--yellow); }
+  .tag-deli { background: rgba(139, 92, 246, 0.15); color: #c4b5fd; }
+  .tag-foodservice { background: rgba(59, 130, 246, 0.15); color: #93c5fd; }
+  .tag-international { background: rgba(16, 185, 129, 0.15); color: var(--green-soft); }
+  .tag-protein { background: rgba(236, 72, 153, 0.15); color: #f9a8d4; }
+
+  /* ===== CHARTS ===== */
+  .chart-wrap {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px 28px;
+  }
+  .chart-wrap h3 {
+    margin-bottom: 4px;
+  }
+  .chart-wrap .chart-sub {
+    color: var(--text-muted);
+    font-size: 13px;
+    margin-bottom: 20px;
+  }
+  .chart-canvas {
+    height: 320px;
+    position: relative;
+  }
+  .chart-canvas-tall {
+    height: 380px;
+    position: relative;
+  }
+
+  /* ===== MAP ===== */
+  #footprint-map {
+    height: 500px;
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+  }
+  .leaflet-container {
+    background: var(--bg-card) !important;
+  }
+  .leaflet-popup-content-wrapper {
+    background: var(--bg-elevated) !important;
+    color: var(--text-primary) !important;
+    border-radius: 8px !important;
+    border: 1px solid var(--border-light);
+  }
+  .leaflet-popup-tip { background: var(--bg-elevated) !important; }
+  .leaflet-popup-content { font-family: 'Inter', sans-serif; font-size: 13px; }
+  .leaflet-popup-content strong { color: var(--accent-soft); }
+
+  /* ===== BULL VS BEAR ===== */
+  .bb-toggle {
+    display: inline-flex;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 4px;
+    margin-bottom: 32px;
+  }
+  .bb-toggle button {
+    padding: 10px 24px;
+    background: transparent;
+    border: none;
+    color: var(--text-secondary);
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    border-radius: 100px;
+    transition: all 0.2s;
+  }
+  .bb-toggle button.active.bull {
+    background: var(--gradient-bull);
+    color: white;
+  }
+  .bb-toggle button.active.bear {
+    background: var(--gradient-bear);
+    color: white;
+  }
+
+  .bb-content {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+  .bb-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    transition: all 0.3s;
+  }
+  .bb-card.bull {
+    border-color: rgba(16, 185, 129, 0.3);
+  }
+  .bb-card.bear {
+    border-color: rgba(239, 68, 68, 0.3);
+  }
+  .bb-card h3 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .bb-card.bull h3 { color: var(--green-soft); }
+  .bb-card.bear h3 { color: #fca5a5; }
+  .bb-card ul {
+    list-style: none;
+    padding: 0;
+  }
+  .bb-card ul li {
+    padding: 12px 0;
+    padding-left: 28px;
+    position: relative;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-secondary);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .bb-card ul li:last-child { border-bottom: none; }
+  .bb-card.bull ul li::before {
+    content: '↑';
+    position: absolute;
+    left: 0; top: 12px;
+    color: var(--green-soft);
+    font-weight: 800;
+    font-size: 16px;
+  }
+  .bb-card.bear ul li::before {
+    content: '↓';
+    position: absolute;
+    left: 0; top: 12px;
+    color: #fca5a5;
+    font-weight: 800;
+    font-size: 16px;
+  }
+  .bb-card ul li strong { color: var(--text-primary); }
+
+  @media (max-width: 800px) {
+    .bb-content { grid-template-columns: 1fr; }
+  }
+
+  /* ===== TIMELINE ===== */
+  .timeline {
+    position: relative;
+    padding-left: 32px;
+    margin-top: 24px;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 8px; top: 0; bottom: 0;
+    width: 2px;
+    background: linear-gradient(180deg, var(--accent), var(--border));
+  }
+  .timeline-item {
+    position: relative;
+    padding: 14px 0 14px 24px;
+  }
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -32px; top: 24px;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: var(--bg-card);
+    border: 3px solid var(--accent);
+    box-shadow: 0 0 0 4px var(--bg-primary);
+  }
+  .timeline-item .t-date {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--accent-soft);
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .timeline-item .t-title {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .timeline-item .t-desc {
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+
+  /* ===== TABLES ===== */
+  .table-wrap {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  th {
+    background: var(--bg-elevated);
+    padding: 14px 16px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-secondary);
+    border-bottom: 1px solid var(--border);
+  }
+  td {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-secondary);
+  }
+  tr:last-child td { border-bottom: none; }
+  td.num { font-family: 'JetBrains Mono', monospace; font-weight: 600; color: var(--text-primary); text-align: right; }
+  td.bull-num { color: var(--green-soft); }
+  td.bear-num { color: #fca5a5; }
+
+  /* ===== INTERACTIVE COST DRIVERS ===== */
+  .cost-grid {
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 32px;
+    align-items: center;
+  }
+  @media (max-width: 900px) {
+    .cost-grid { grid-template-columns: 1fr; }
+  }
+  .cost-bars {
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .cost-bar {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .cost-bar:hover, .cost-bar.active {
+    border-color: var(--accent);
+    background: var(--bg-elevated);
+  }
+  .cost-bar .cost-bg {
+    position: absolute;
+    top: 0; left: 0;
+    height: 100%;
+    background: linear-gradient(90deg, rgba(200, 16, 46, 0.15), transparent);
+    transition: width 0.5s;
+  }
+  .cost-bar .cost-content {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .cost-bar .cost-label {
+    font-weight: 600;
+    font-size: 15px;
+  }
+  .cost-bar .cost-pct {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    font-size: 18px;
+    color: var(--accent-soft);
+  }
+  .cost-detail {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+    min-height: 320px;
+  }
+  .cost-detail h3 {
+    font-size: 24px;
+    margin-bottom: 8px;
+  }
+  .cost-detail .cost-meta {
+    color: var(--text-muted);
+    font-size: 13px;
+    margin-bottom: 20px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .cost-detail p {
+    color: var(--text-secondary);
+    margin-bottom: 14px;
+    line-height: 1.7;
+  }
+  .cost-detail .cost-trend {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-top: 8px;
+  }
+  .cost-detail .cost-trend.up {
+    background: rgba(239, 68, 68, 0.12);
+    color: #fca5a5;
+    border: 1px solid rgba(239, 68, 68, 0.3);
+  }
+  .cost-detail .cost-trend.down {
+    background: rgba(16, 185, 129, 0.12);
+    color: var(--green-soft);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+  }
+  .cost-detail .cost-trend.flat {
+    background: rgba(245, 158, 11, 0.12);
+    color: var(--yellow);
+    border: 1px solid rgba(245, 158, 11, 0.3);
+  }
+
+  /* ===== VALUATION SCENARIOS ===== */
+  .scenario-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  .scenario {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    transition: all 0.3s;
+  }
+  .scenario:hover { transform: translateY(-3px); }
+  .scenario.bear { border-color: rgba(239, 68, 68, 0.3); }
+  .scenario.base { border-color: rgba(245, 158, 11, 0.3); }
+  .scenario.bull { border-color: rgba(16, 185, 129, 0.3); }
+  .scenario .scenario-label {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .scenario.bear .scenario-label { color: #fca5a5; }
+  .scenario.base .scenario-label { color: var(--yellow); }
+  .scenario.bull .scenario-label { color: var(--green-soft); }
+  .scenario .scenario-price {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 36px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    margin-bottom: 8px;
+  }
+  .scenario .scenario-return {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 16px;
+  }
+  .scenario.bear .scenario-return { color: #fca5a5; }
+  .scenario.base .scenario-return { color: var(--yellow); }
+  .scenario.bull .scenario-return { color: var(--green-soft); }
+  .scenario .scenario-meta {
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+  }
+  @media (max-width: 800px) {
+    .scenario-grid { grid-template-columns: 1fr; }
+  }
+
+  /* ===== ANALYST CONSENSUS ===== */
+  .analyst-row {
+    display: grid;
+    grid-template-columns: 140px 90px 110px 1fr;
+    gap: 16px;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    align-items: center;
+    font-size: 14px;
+  }
+  .analyst-row:last-child { border-bottom: none; }
+  .analyst-row .a-name { font-weight: 600; }
+  .analyst-row .a-rating {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    text-align: center;
+  }
+  .rating-buy { background: rgba(16, 185, 129, 0.15); color: var(--green-soft); }
+  .rating-hold { background: rgba(245, 158, 11, 0.15); color: var(--yellow); }
+  .rating-sell { background: rgba(239, 68, 68, 0.15); color: #fca5a5; }
+  .analyst-row .a-pt {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+  }
+  .analyst-row .a-note {
+    color: var(--text-secondary);
+    font-size: 13px;
+  }
+
+  /* ===== KPI CARDS ===== */
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .kpi {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+  }
+  .kpi .kpi-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .kpi .kpi-value {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+  .kpi .kpi-delta {
+    font-size: 12px;
+    margin-top: 4px;
+  }
+  .kpi .kpi-delta.up { color: var(--green-soft); }
+  .kpi .kpi-delta.down { color: #fca5a5; }
+
+  /* ===== RISK MATRIX ===== */
+  .risk-matrix {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+  .risk-item {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    border-left: 4px solid;
+  }
+  .risk-item.high { border-left-color: var(--red); }
+  .risk-item.medium { border-left-color: var(--yellow); }
+  .risk-item.low { border-left-color: var(--green); }
+  .risk-item .risk-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 10px;
+  }
+  .risk-item h4 {
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0;
+  }
+  .risk-item .risk-tag {
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+  }
+  .risk-item.high .risk-tag { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+  .risk-item.medium .risk-tag { background: rgba(245, 158, 11, 0.2); color: var(--yellow); }
+  .risk-item.low .risk-tag { background: rgba(16, 185, 129, 0.2); color: var(--green-soft); }
+  .risk-item p {
+    color: var(--text-secondary);
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  @media (max-width: 800px) {
+    .risk-matrix { grid-template-columns: 1fr; }
+  }
+
+  /* ===== FOOTER ===== */
+  .footer {
+    background: var(--bg-secondary);
+    border-top: 1px solid var(--border);
+    padding: 48px 32px 32px;
+    margin-top: 80px;
+  }
+  .footer-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    text-align: center;
+  }
+  .footer-inner p {
+    color: var(--text-muted);
+    font-size: 13px;
+    line-height: 1.7;
+    max-width: 800px;
+    margin: 0 auto 16px;
+  }
+  .footer-inner small {
+    color: var(--text-muted);
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* ===== TRADINGVIEW ===== */
+  .tv-wrap {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    height: 500px;
+  }
+
+  /* ===== ANIMATED COUNTER ===== */
+  .counter { display: inline-block; }
+
+  /* ===== UTILITY ===== */
+  .text-bull { color: var(--green-soft); }
+  .text-bear { color: #fca5a5; }
+  .text-warn { color: var(--yellow); }
+  .text-mono { font-family: 'JetBrains Mono', monospace; }
+  .gap-32 { gap: 32px; }
+  .mt-24 { margin-top: 24px; }
+  .mt-32 { margin-top: 32px; }
+  .mt-48 { margin-top: 48px; }
+  .mb-16 { margin-bottom: 16px; }
+  .mb-24 { margin-bottom: 24px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  @media (max-width: 800px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  /* ===== MOAT VISUAL ===== */
+  .moat-rings {
+    position: relative;
+    width: 100%;
+    max-width: 480px;
+    aspect-ratio: 1;
+    margin: 0 auto;
+  }
+  .moat-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    transition: all 0.3s;
+  }
+  .moat-ring:hover { border-color: var(--accent); }
+  .moat-ring-1 { inset: 0; }
+  .moat-ring-2 { inset: 14%; border-color: rgba(200, 16, 46, 0.3); }
+  .moat-ring-3 { inset: 28%; border-color: rgba(200, 16, 46, 0.5); }
+  .moat-ring-4 { inset: 42%; background: var(--accent-dim); border-color: var(--accent); }
+  .moat-label {
+    position: absolute;
+    top: 12px; left: 50%; transform: translateX(-50%);
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    white-space: nowrap;
+  }
+  .moat-core-text {
+    text-align: center;
+    font-weight: 700;
+    color: var(--accent-soft);
+  }
+
+  /* ===== EXPANDABLE SECTIONS ===== */
+  details summary {
+    cursor: pointer;
+    list-style: none;
+    padding: 14px 18px;
+    background: var(--bg-elevated);
+    border-radius: 8px;
+    font-weight: 600;
+    user-select: none;
+  }
+  details summary::-webkit-details-marker { display: none; }
+  details[open] summary { border-bottom: 1px solid var(--border); border-radius: 8px 8px 0 0; }
+  details {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 8px;
+  }
+  details > div {
+    padding: 18px;
+    color: var(--text-secondary);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+</style>
+</head>
+<body>
+
+<!-- ============= NAVIGATION ============= -->
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="#top" class="logo">
+      <div class="logo-mark">HRL</div>
+      <div class="logo-text">
+        Hormel Foods
+        <small>NYSE · Dividend Aristocrat</small>
+      </div>
+    </a>
+    <div class="nav-links">
+      <a href="#first-principles">Primer</a>
+      <a href="#segments">Segments</a>
+      <a href="#brands">Brands</a>
+      <a href="#revenue-cost">Drivers</a>
+      <a href="#footprint">Footprint</a>
+      <a href="#moat">Moat</a>
+      <a href="#competition">Competition</a>
+      <a href="#financials">Financials</a>
+      <a href="#valuation">Valuation</a>
+      <a href="#bull-bear">Bull/Bear</a>
+      <a href="#risks">Risks</a>
+    </div>
+    <div class="nav-cta">
+      <span class="ticker">HRL</span>
+      <span class="price">$21.45</span>
+      <span class="change">−26%</span>
+    </div>
+  </div>
+</nav>
+
+<!-- ============= HERO ============= -->
+<section class="hero" id="top">
+  <div class="hero-inner">
+    <div class="hero-eyebrow">
+      <span class="dot"></span>
+      EQUITY RESEARCH · UPDATED MAY 2026
+    </div>
+    <h1>The <span class="accent">Dividend Aristocrat</span><br>down 55% from peak</h1>
+    <p class="hero-sub">
+      Hormel Foods (NYSE: HRL) — the 134-year-old branded protein company behind SPAM, Planters, Skippy, Jennie-O and Applegate — is in the middle of a margin reset. After commodity inflation crushed FY25 earnings, management is executing a multi-year transformation: divesting commoditized whole-bird turkey, exiting low-margin private label nuts, and unlocking $250M of operating income via the Transform &amp; Modernize program. This is the bull case for a re-rating. The bear case is more pork supply pressure, freight inflation, and private label trade-down.
+    </p>
+    <div class="hero-stats">
+      <div class="stat-card neutral">
+        <div class="stat-label">Stock Price</div>
+        <div class="stat-value">$<span class="counter" data-target="21.45" data-decimals="2">0</span></div>
+        <div class="stat-sub">52-wk: $21.03–$31.86</div>
+      </div>
+      <div class="stat-card neutral">
+        <div class="stat-label">Market Cap</div>
+        <div class="stat-value">$<span class="counter" data-target="11.8" data-decimals="1">0</span>B</div>
+        <div class="stat-sub">EV: $13.7B</div>
+      </div>
+      <div class="stat-card bull">
+        <div class="stat-label">Dividend Yield</div>
+        <div class="stat-value"><span class="counter" data-target="5.5" data-decimals="1">0</span>%</div>
+        <div class="stat-sub">60th consecutive raise</div>
+      </div>
+      <div class="stat-card neutral">
+        <div class="stat-label">FY25 Revenue</div>
+        <div class="stat-value">$<span class="counter" data-target="12.10" data-decimals="2">0</span>B</div>
+        <div class="stat-sub">+1.6% YoY</div>
+      </div>
+      <div class="stat-card warn">
+        <div class="stat-label">FY25 Adj EPS</div>
+        <div class="stat-value">$<span class="counter" data-target="1.37" data-decimals="2">0</span></div>
+        <div class="stat-sub">−13% YoY (commodity hit)</div>
+      </div>
+      <div class="stat-card bear">
+        <div class="stat-label">Stock from Peak</div>
+        <div class="stat-value">−<span class="counter" data-target="55" data-decimals="0">0</span>%</div>
+        <div class="stat-sub">Multi-year low</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============= FIRST PRINCIPLES ============= -->
+<section class="section" id="first-principles">
+  <div class="section-header">
+    <div class="section-eyebrow">First Principles</div>
+    <h2 class="section-title">What is Hormel, in plain English?</h2>
+    <p class="section-desc">If you're new to the consumer staples sector — let alone packaged proteins — start here. We strip Hormel down to its three essential truths: what it sells, how it makes money, and why brands matter when your inputs are pork bellies and turkey breasts.</p>
+  </div>
+
+  <div class="first-principles">
+    <div class="fp-grid">
+      <div>
+        <h3><span class="num">1</span> Hormel sells <span class="text-bull">branded food</span>, not commodity meat</h3>
+        <p>Most people think of Hormel as a meat-packer. That's how it started in 1891 in Austin, Minnesota. But over the last three decades, Hormel deliberately walked away from that low-margin, hog-cycle-driven business and reinvented itself as a <strong>branded consumer packaged goods (CPG)</strong> company.</p>
+        <p>Today, Hormel owns <strong>40+ recognizable brands</strong>: SPAM (the canned pork that's still breaking sales records), Planters (peanuts and snack mixes), Skippy (peanut butter), Applegate (organic deli meats), Jennie-O (turkey), Wholly (guacamole), and Columbus (premium charcuterie).</p>
+        <p>The reason this matters: a can of SPAM is a brand decision. A pound of generic ground pork is a price decision. <strong>Brands command pricing power.</strong> Generic meat doesn't.</p>
+
+        <h3 class="mt-32"><span class="num">3</span> Three segments. One critical insight.</h3>
+        <p>Hormel splits its business into Retail (61.6% of sales — grocery stores), Foodservice (32.6% — restaurants, hospitals, schools, convenience stores), and International (5.8% — China, Indonesia, Philippines, Brazil).</p>
+        <p>The non-obvious insight: <strong>Foodservice is the crown jewel.</strong> Most peers sell foodservice through distributors and brokers. Hormel sells <em>direct</em> to operators — building deep relationships, engineering custom solutions like Bacon 1 (fully cooked bacon that took a decade to perfect) and FLASH 180 (sous-vide chicken ready in 3 minutes). These products solve restaurants' biggest pain point: the kitchen labor shortage.</p>
+        <p>Foodservice just posted its <strong>10th consecutive quarter of organic sales growth</strong>. Retail, by contrast, is a margin mess right now.</p>
+      </div>
+
+      <div>
+        <h3><span class="num">2</span> Earnings are <span class="text-bear">a function of input costs on a lag</span></h3>
+        <p>Here's the dynamic that explains why HRL stock is down ~55%: Hormel buys raw protein (pork, beef, turkey, peanuts), processes it into branded products, and sells it. When raw protein prices spike, margins compress until pricing catches up — usually with a 60–90 day lag.</p>
+        <p>The FY25 input cost shock was severe:</p>
+        <ul>
+          <li><strong>Beef +20% YoY</strong> — record-high cattle prices</li>
+          <li><strong>Pork bellies +25% YoY</strong> — PRRS disease constrained supply</li>
+          <li><strong>Pork trim +20% YoY</strong> — cascading from belly squeeze</li>
+          <li><strong>Pork cutout +10% YoY</strong> — broad pork inflation</li>
+          <li><strong>Peanuts/nuts</strong> — meaningfully elevated, no specific figure given</li>
+        </ul>
+        <p>Hormel responded with two waves of price hikes (one in Q1 FY26, second wave in Q2 FY26). Wave 2 is now flowing through. The <strong>bull case is that 2H FY26 sees margin recovery</strong> as pricing catches inflation. The bear case is that elasticity rises and consumers trade down to private label.</p>
+
+        <h3 class="mt-32"><span class="num">4</span> Why this is interesting <em>now</em></h3>
+        <p>Three things converge: (1) the stock is at a multi-year low at <strong>~16.5x forward EPS</strong> (vs 22.5x 10-yr avg), (2) management is aggressively reshaping the portfolio (whole-bird turkey divested April 2026, Justin's spun off Dec 2025, exit from private-label snack nuts), and (3) the 60-year <strong>Dividend Aristocrat status</strong> is intact with a 5.5% yield — backed by 390 consecutive quarterly dividends since 1928.</p>
+        <p>If T&amp;M cost savings flow through and pork normalizes, you're being paid 5%+ to wait for a re-rating. If neither happens, you're stuck in slow stagnation. That's the trade.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============= SEGMENTS ============= -->
+<section class="section" id="segments">
+  <div class="section-header">
+    <div class="section-eyebrow">Business Model</div>
+    <h2 class="section-title">Three segments. Wildly different stories.</h2>
+    <p class="section-desc">Don't be fooled by the consolidated numbers. The inside of Hormel is one segment booming (Foodservice), one segment recovering (International), and one segment getting steamrolled by commodity inflation (Retail). Q1 FY26 results below.</p>
+  </div>
+
+  <div class="card-grid cols-3">
+    <div class="segment-card">
+      <span class="segment-tag">RETAIL · 61.6%</span>
+      <h3>Retail</h3>
+      <div class="segment-share">$7.4B</div>
+      <div class="segment-revenue">FY25 net sales · grocery, mass, club, e-commerce</div>
+      <p>Largest segment by revenue. Houses the flagship consumer brands: SPAM, Planters, Skippy, Jennie-O, Applegate, Hormel Black Label. Sold through traditional retailers and increasingly through e-commerce.</p>
+      <p><strong class="text-bear">Currently the pain point.</strong> Severe input cost inflation (beef, pork trim, peanuts) crushed margins; pricing recovery lags by ~90 days.</p>
+      <span class="segment-status red">▼ Q1 FY26: Sales −2.2% · Profit −19.3% · Volume −5.8%</span>
+      <div class="segment-metrics">
+        <div class="seg-metric"><div class="val text-bear">−2.2%</div><div class="label">Sales YoY</div></div>
+        <div class="seg-metric"><div class="val text-bear">−19.3%</div><div class="label">Profit YoY</div></div>
+        <div class="seg-metric"><div class="val">$96M</div><div class="label">Q1 Profit</div></div>
+      </div>
+    </div>
+
+    <div class="segment-card">
+      <span class="segment-tag">FOODSERVICE · 32.6%</span>
+      <h3>Foodservice</h3>
+      <div class="segment-share">$4.0B</div>
+      <div class="segment-revenue">FY25 net sales · restaurants, hospitals, schools, c-stores</div>
+      <p>The differentiator. Sold through a <strong>direct sales force</strong> (not third-party brokers) to ~250,000+ operators. Premium prepared proteins solve back-of-house labor shortages: Bacon 1, FLASH 180 sous-vide chicken, Fontanini sausages, branded pepperoni.</p>
+      <p><strong class="text-bull">10th consecutive quarter of organic growth.</strong> Faster cost pass-through than Retail because pricing flows through standard contracts more quickly.</p>
+      <span class="segment-status green">▲ Q1 FY26: Sales +7.3% · Profit +12.8% · Volume +0.2%</span>
+      <div class="segment-metrics">
+        <div class="seg-metric"><div class="val text-bull">+7.3%</div><div class="label">Sales YoY</div></div>
+        <div class="seg-metric"><div class="val text-bull">+12.8%</div><div class="label">Profit YoY</div></div>
+        <div class="seg-metric"><div class="val">$157M</div><div class="label">Q1 Profit</div></div>
+      </div>
+    </div>
+
+    <div class="segment-card">
+      <span class="segment-tag">INTERNATIONAL · 5.8%</span>
+      <h3>International</h3>
+      <div class="segment-share">$0.7B</div>
+      <div class="segment-revenue">FY25 net sales · China, Indonesia, Philippines, Brazil</div>
+      <p>30-year presence in China (new meat-snacking facility opening). Joint ventures with Garudafood (Indonesia, 29.18%), Purefoods (Philippines, 40%), Okinawa Hormel (26%). SPAM musubi reached 100M units sold at FamilyMart Japan.</p>
+      <p>Brazil faces competitive pressure but environment is stable. Targeting <strong class="text-bull">high-single-digit sales growth</strong> in FY26.</p>
+      <span class="segment-status green">▲ Q1 FY26: Sales +7.6% · Profit +9.9% · Volume +1.2%</span>
+      <div class="segment-metrics">
+        <div class="seg-metric"><div class="val text-bull">+7.6%</div><div class="label">Sales YoY</div></div>
+        <div class="seg-metric"><div class="val text-bull">+9.9%</div><div class="label">Profit YoY</div></div>
+        <div class="seg-metric"><div class="val">$23M</div><div class="label">Q1 Profit</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2 mt-48">
+    <div class="chart-wrap">
+      <h3>Revenue mix by segment (FY25)</h3>
+      <div class="chart-sub">Source: Hormel 10-K · $12.1B total net sales</div>
+      <div class="chart-canvas"><canvas id="chart-segment-rev"></canvas></div>
+    </div>
+    <div class="chart-wrap">
+      <h3>Q1 FY26 segment profit (YoY change)</h3>
+      <div class="chart-sub">Foodservice carries the quarter; Retail under siege</div>
+      <div class="chart-canvas"><canvas id="chart-segment-profit"></canvas></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============= BRAND PORTFOLIO ============= -->
+<section class="section" id="brands">
+  <div class="section-header">
+    <div class="section-eyebrow">Portfolio</div>
+    <h2 class="section-title">40+ brands. #1 or #2 in over 40 categories.</h2>
+    <p class="section-desc">The portfolio is the moat. Hormel acquired its way into snacking (Planters, Skippy), natural meats (Applegate), premium charcuterie (Columbus), Hispanic foods (MegaMex JV → Wholly Guacamole, Herdez), and protein nutrition (Muscle Milk via CytoSport). Click brands to explore.</p>
+  </div>
+
+  <div class="brand-grid">
+    <div class="brand-tile"><div class="brand-name">SPAM</div><div class="brand-cat">Canned meat · global icon</div><span class="brand-tag tag-flagship">FLAGSHIP</span></div>
+    <div class="brand-tile"><div class="brand-name">Planters</div><div class="brand-cat">Snack nuts · acquired 2021 ($3.4B)</div><span class="brand-tag tag-snacking">SNACKING</span></div>
+    <div class="brand-tile"><div class="brand-name">Skippy</div><div class="brand-cat">Peanut butter · acquired 2013</div><span class="brand-tag tag-snacking">SNACKING</span></div>
+    <div class="brand-tile"><div class="brand-name">Jennie-O</div><div class="brand-cat">Turkey · ground turkey #1</div><span class="brand-tag tag-protein">PROTEIN</span></div>
+    <div class="brand-tile"><div class="brand-name">Applegate</div><div class="brand-cat">Natural / organic meats</div><span class="brand-tag tag-flagship">FLAGSHIP</span></div>
+    <div class="brand-tile"><div class="brand-name">Wholly Guacamole</div><div class="brand-cat">MegaMex JV · category leader</div><span class="brand-tag tag-deli">DELI</span></div>
+    <div class="brand-tile"><div class="brand-name">Columbus</div><div class="brand-cat">Premium charcuterie · acq. 2017</div><span class="brand-tag tag-deli">DELI</span></div>
+    <div class="brand-tile"><div class="brand-name">Hormel Black Label</div><div class="brand-cat">Premium bacon · innovation engine</div><span class="brand-tag tag-flagship">FLAGSHIP</span></div>
+    <div class="brand-tile"><div class="brand-name">Bacon 1</div><div class="brand-cat">Fully cooked · foodservice moat</div><span class="brand-tag tag-foodservice">FOODSERVICE</span></div>
+    <div class="brand-tile"><div class="brand-name">FLASH 180</div><div class="brand-cat">Sous-vide chicken · 3-min prep</div><span class="brand-tag tag-foodservice">FOODSERVICE</span></div>
+    <div class="brand-tile"><div class="brand-name">Fontanini</div><div class="brand-cat">Italian meats · acq. 2017</div><span class="brand-tag tag-foodservice">FOODSERVICE</span></div>
+    <div class="brand-tile"><div class="brand-name">Hormel Pepperoni</div><div class="brand-cat">#1 pepperoni in US</div><span class="brand-tag tag-protein">PROTEIN</span></div>
+    <div class="brand-tile"><div class="brand-name">Dinty Moore</div><div class="brand-cat">Beef stew · shelf-stable</div><span class="brand-tag tag-flagship">FLAGSHIP</span></div>
+    <div class="brand-tile"><div class="brand-name">Compleats</div><div class="brand-cat">Microwavable meals</div><span class="brand-tag tag-flagship">FLAGSHIP</span></div>
+    <div class="brand-tile"><div class="brand-name">Mary Kitchen</div><div class="brand-cat">Hash · breakfast staples</div><span class="brand-tag tag-flagship">FLAGSHIP</span></div>
+    <div class="brand-tile"><div class="brand-name">Lloyd's</div><div class="brand-cat">BBQ · fully cooked</div><span class="brand-tag tag-flagship">FLAGSHIP</span></div>
+    <div class="brand-tile"><div class="brand-name">Cure 81</div><div class="brand-cat">Premium ham</div><span class="brand-tag tag-deli">DELI</span></div>
+    <div class="brand-tile"><div class="brand-name">Di Lusso</div><div class="brand-cat">Deli counter</div><span class="brand-tag tag-deli">DELI</span></div>
+    <div class="brand-tile"><div class="brand-name">Natural Choice</div><div class="brand-cat">Clean-label deli meats</div><span class="brand-tag tag-deli">DELI</span></div>
+    <div class="brand-tile"><div class="brand-name">Old Smokehouse</div><div class="brand-cat">Smoked meats</div><span class="brand-tag tag-deli">DELI</span></div>
+    <div class="brand-tile"><div class="brand-name">Herdez</div><div class="brand-cat">Salsas · MegaMex JV</div><span class="brand-tag tag-international">HISPANIC</span></div>
+    <div class="brand-tile"><div class="brand-name">La Victoria</div><div class="brand-cat">Mexican sauces</div><span class="brand-tag tag-international">HISPANIC</span></div>
+    <div class="brand-tile"><div class="brand-name">Doña Maria</div><div class="brand-cat">Mole · authentic Hispanic</div><span class="brand-tag tag-international">HISPANIC</span></div>
+    <div class="brand-tile"><div class="brand-name">Embasa</div><div class="brand-cat">Authentic Mexican</div><span class="brand-tag tag-international">HISPANIC</span></div>
+    <div class="brand-tile"><div class="brand-name">Chi-Chi's</div><div class="brand-cat">Mexican-style products</div><span class="brand-tag tag-international">HISPANIC</span></div>
+    <div class="brand-tile"><div class="brand-name">Don Miguel</div><div class="brand-cat">Mexican foodservice</div><span class="brand-tag tag-international">HISPANIC</span></div>
+    <div class="brand-tile"><div class="brand-name">Café H</div><div class="brand-cat">Global flavor solutions</div><span class="brand-tag tag-foodservice">FOODSERVICE</span></div>
+    <div class="brand-tile"><div class="brand-name">Austin Blues</div><div class="brand-cat">Smoked meats foodservice</div><span class="brand-tag tag-foodservice">FOODSERVICE</span></div>
+    <div class="brand-tile"><div class="brand-name">Fire Braised</div><div class="brand-cat">Premium prepared proteins</div><span class="brand-tag tag-foodservice">FOODSERVICE</span></div>
+    <div class="brand-tile"><div class="brand-name">Burke</div><div class="brand-cat">Pizza toppings · foodservice</div><span class="brand-tag tag-foodservice">FOODSERVICE</span></div>
+    <div class="brand-tile"><div class="brand-name">Sadler's</div><div class="brand-cat">BBQ · foodservice</div><span class="brand-tag tag-foodservice">FOODSERVICE</span></div>
+    <div class="brand-tile"><div class="brand-name">Square Table</div><div class="brand-cat">Foodservice prepared</div><span class="brand-tag tag-foodservice">FOODSERVICE</span></div>
+    <div class="brand-tile"><div class="brand-name">Ceratti</div><div class="brand-cat">Brazilian charcuterie</div><span class="brand-tag tag-international">INTL</span></div>
+    <div class="brand-tile"><div class="brand-name">Tsang</div><div class="brand-cat">Asian sauces</div><span class="brand-tag tag-international">INTL</span></div>
+    <div class="brand-tile"><div class="brand-name">CORN NUTS</div><div class="brand-cat">Snacks</div><span class="brand-tag tag-snacking">SNACKING</span></div>
+    <div class="brand-tile"><div class="brand-name">Hormel Chili</div><div class="brand-cat">Shelf-stable chili</div><span class="brand-tag tag-flagship">FLAGSHIP</span></div>
+    <div class="brand-tile"><div class="brand-name">Hormel Bacon</div><div class="brand-cat">Retail bacon</div><span class="brand-tag tag-flagship">FLAGSHIP</span></div>
+    <div class="brand-tile"><div class="brand-name">Marinated Meats</div><div class="brand-cat">Refrigerated</div><span class="brand-tag tag-protein">PROTEIN</span></div>
+    <div class="brand-tile"><div class="brand-name">Valley Fresh</div><div class="brand-cat">Canned chicken</div><span class="brand-tag tag-flagship">FLAGSHIP</span></div>
+    <div class="brand-tile"><div class="brand-name">Dan's Prize</div><div class="brand-cat">Foodservice beef</div><span class="brand-tag tag-foodservice">FOODSERVICE</span></div>
+    <div class="brand-tile"><div class="brand-name">Special Recipe</div><div class="brand-cat">Foodservice meats</div><span class="brand-tag tag-foodservice">FOODSERVICE</span></div>
+    <div class="brand-tile"><div class="brand-name">Gatherings</div><div class="brand-cat">Party trays</div><span class="brand-tag tag-deli">DELI</span></div>
+  </div>
+
+  <div class="card mt-48">
+    <h3>M&amp;A history — how Hormel built the portfolio</h3>
+    <div class="chart-canvas mt-24"><canvas id="chart-ma"></canvas></div>
+    <div class="table-wrap mt-32">
+      <table>
+        <thead>
+          <tr><th>Year</th><th>Target</th><th>Deal Value</th><th>Multiple</th><th>Strategic Rationale</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>2021</td><td><strong>Planters</strong> (from Kraft Heinz)</td><td class="num">$3.4B</td><td class="num">~14× EBITDA / 3× sales</td><td>Largest deal in history. Entry into snack nuts &amp; convenience-store channel.</td></tr>
+          <tr><td>2017</td><td><strong>Columbus Manufacturing</strong></td><td class="num">$857M</td><td class="num">—</td><td>Premium charcuterie / Italian deli meats. Built $1B deli division.</td></tr>
+          <tr><td>2017</td><td><strong>Capitol Wholesale Meats</strong> (Fontanini)</td><td class="num">$425M</td><td class="num">—</td><td>Foodservice Italian meats &amp; sausages.</td></tr>
+          <tr><td>2015</td><td><strong>Applegate Farms</strong></td><td class="num">$775M</td><td class="num">—</td><td>Category leader in natural &amp; organic prepared meats.</td></tr>
+          <tr><td>2014</td><td><strong>CytoSport</strong> (Muscle Milk)</td><td class="num">$444M</td><td class="num">—</td><td>Sports nutrition. Later sold to PepsiCo.</td></tr>
+          <tr><td>2013</td><td><strong>Skippy Peanut Butter</strong> (Unilever)</td><td class="num">$700M</td><td class="num">—</td><td>Non-meat protein platform &amp; international exports.</td></tr>
+          <tr><td>2025</td><td><strong>Justin's</strong> (51% divested)</td><td class="num bear-num">$125M (sold)</td><td class="num">—</td><td>Sold to Forward Consumer Partners. $77.3M cash. Reduces complexity.</td></tr>
+          <tr><td>2026</td><td><strong>Whole-Bird Turkey</strong> (divested)</td><td class="num bear-num">Sold to LSI</td><td class="num">—</td><td>$200–275M annual sales. Removes commodity volatility.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============= REVENUE & COST DRIVERS ============= -->
+<section class="section" id="revenue-cost">
+  <div class="section-header">
+    <div class="section-eyebrow">Unit Economics</div>
+    <h2 class="section-title">Revenue and cost drivers — what actually moves the P&amp;L</h2>
+    <p class="section-desc">The single most important thing to understand about Hormel: it's a <strong>commodity-input, branded-output</strong> business. Revenue is driven by branded volume × price. Costs are driven by the daily price of pork, beef, turkey, peanuts, and freight. The spread between these two is the entire investment thesis.</p>
+  </div>
+
+  <h3 class="mb-24" style="font-size: 22px;">Revenue drivers — by segment, geography, and channel</h3>
+  <div class="grid-2">
+    <div class="chart-wrap">
+      <h3>Revenue trajectory ($B)</h3>
+      <div class="chart-sub">Topline resilient even through cost crisis · Source: Co. filings</div>
+      <div class="chart-canvas"><canvas id="chart-rev-trend"></canvas></div>
+    </div>
+    <div class="chart-wrap">
+      <h3>Q1 FY26 revenue mix — pricing vs volume</h3>
+      <div class="chart-sub">Pricing carrying the load · Source: Co. earnings</div>
+      <div class="chart-canvas"><canvas id="chart-pricing-vol"></canvas></div>
+    </div>
+  </div>
+
+  <h3 class="mb-24 mt-48" style="font-size: 22px;">Cost drivers — click to explore each input</h3>
+  <div class="cost-grid">
+    <div class="cost-bars" id="cost-bars">
+      <div class="cost-bar active" data-cost="pork" data-pct="45">
+        <div class="cost-bg" style="width: 100%"></div>
+        <div class="cost-content">
+          <span class="cost-label">Pork</span>
+          <span class="cost-pct">45%</span>
+        </div>
+      </div>
+      <div class="cost-bar" data-cost="nonmeat" data-pct="20">
+        <div class="cost-bg" style="width: 44%"></div>
+        <div class="cost-content">
+          <span class="cost-label">Non-Meat (nuts, etc.)</span>
+          <span class="cost-pct">20%</span>
+        </div>
+      </div>
+      <div class="cost-bar" data-cost="beef" data-pct="15">
+        <div class="cost-bg" style="width: 33%"></div>
+        <div class="cost-content">
+          <span class="cost-label">Beef</span>
+          <span class="cost-pct">15%</span>
+        </div>
+      </div>
+      <div class="cost-bar" data-cost="turkey" data-pct="15">
+        <div class="cost-bg" style="width: 33%"></div>
+        <div class="cost-content">
+          <span class="cost-label">Turkey (mostly in-house)</span>
+          <span class="cost-pct">15%</span>
+        </div>
+      </div>
+      <div class="cost-bar" data-cost="other" data-pct="5">
+        <div class="cost-bg" style="width: 11%"></div>
+        <div class="cost-content">
+          <span class="cost-label">Other inputs &amp; freight</span>
+          <span class="cost-pct">5%</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="cost-detail" id="cost-detail">
+      <h3 id="cost-title">Pork — the biggest single input</h3>
+      <div class="cost-meta" id="cost-meta">~45% of input costs · Belly +25% YoY · Trim +20% YoY · Cutout +10% YoY</div>
+      <p id="cost-body">Pork is Hormel's largest raw material exposure — bellies (for bacon, SPAM), trim (for sausages, prepared meats), and primal cuts. The company managed exposure via long-term supply agreements, forward contracts, and spot purchases, but cannot eliminate volatility. PRRS (Porcine Reproductive and Respiratory Syndrome) re-emerged in winter 2025-26, harming piglets and constraining summer 2026 supply. USDA reported 1Q26 farrowing −1.5% Y/Y. JPMorgan flagged this as a key reason for downgrading the stock in April 2026.</p>
+      <span class="cost-trend up" id="cost-trend">↑ Belly +25% / Trim +20% YoY (FY25)</span>
+    </div>
+  </div>
+
+  <h3 class="mt-48 mb-24" style="font-size: 22px;">The lag effect — why margins move late</h3>
+  <div class="card">
+    <p style="font-size: 15px; color: var(--text-secondary); line-height: 1.7;">Hormel's pricing typically lags input cost spikes by ~60–90 days in Retail (longer in cost-plus contracts). Foodservice pricing flows through faster because contracts reset more frequently. <strong style="color: var(--text-primary);">This is why Foodservice is up 12.8% in profit while Retail is down 19.3%</strong> in Q1 FY26 — same input cost shock, but different pass-through speeds. Wave 1 of retail pricing hit in Q1; Wave 2 hit in Q2 FY26. Stephens expects margin recovery to accelerate in H2 FY26 as pricing parity is achieved.</p>
+    <div class="chart-canvas mt-24"><canvas id="chart-margin-bridge"></canvas></div>
+  </div>
+</section>
+
+<!-- ============= GEOGRAPHIC FOOTPRINT ============= -->
+<section class="section" id="footprint">
+  <div class="section-header">
+    <div class="section-eyebrow">Geographic Footprint</div>
+    <h2 class="section-title">70 production sites. Anchored in the US Midwest.</h2>
+    <p class="section-desc">Headquartered in Austin, Minnesota since 1891. Hormel runs ~70 production sites globally plus ~160 turkey farms (mostly Minnesota / Wisconsin) and 5 turkey processing plants. The international footprint is mostly via joint ventures. Click markers for detail.</p>
+  </div>
+
+  <div id="footprint-map"></div>
+
+  <div class="card-grid cols-3 mt-48">
+    <div class="card">
+      <h3>🇺🇸 US Manufacturing Hubs</h3>
+      <p style="color: var(--text-secondary); font-size: 14px; line-height: 1.7;">Austin, MN (HQ + flagship plant), Beloit, WI (Jennie-O), Knoxville, IA, Atlanta, GA, Algona, IA, Stockton, CA, Burlington, NC. <strong>Little Rock, AR</strong> (Skippy peanut butter — fire late 2025, restored Q1 FY26). Recent regenerative agriculture program: <strong>$1.7M committed across 50,000 acres in Minnesota.</strong></p>
+    </div>
+    <div class="card">
+      <h3>🇨🇳 China — 30-year presence</h3>
+      <p style="color: var(--text-secondary); font-size: 14px; line-height: 1.7;">Operating company since 1990s. New <strong>meat-snacking facility under construction</strong> (largest international capex item). Driving HSD international growth. SPAM exports also ramping in Asia. Q1 FY26 international segment posted +9.9% profit growth, anchored by China.</p>
+    </div>
+    <div class="card">
+      <h3>🇮🇩 Indonesia — Garudafood JV</h3>
+      <p style="color: var(--text-secondary); font-size: 14px; line-height: 1.7;">PT Garudafood Putra Putri Jaya Tbk — <strong>29.18% minority investment</strong> acquired 2022. Provides scale and distribution across Indonesia and Southeast Asia for Hormel's snacking ambitions. Strategic foothold without full-scale acquisition.</p>
+    </div>
+    <div class="card">
+      <h3>🇯🇵 Japan — SPAM cultural moment</h3>
+      <p style="color: var(--text-secondary); font-size: 14px; line-height: 1.7;">SPAM musubi reached <strong>100M units sold at FamilyMart Japan</strong> within 3 years of launch. Limited edition partnerships (e.g., Bachan's Japanese BBQ Sauce in March 2026) capitalize on cultural appeal. Branded export driver.</p>
+    </div>
+    <div class="card">
+      <h3>🇵🇭 Philippines — Purefoods JV</h3>
+      <p style="color: var(--text-secondary); font-size: 14px; line-height: 1.7;">The Purefoods–Hormel Company, Inc. — <strong>40% ownership</strong>. Long-running joint venture giving Hormel access to one of Southeast Asia's largest packaged meats markets. Solid contributor to International segment.</p>
+    </div>
+    <div class="card">
+      <h3>🇧🇷 Brazil — Ceratti</h3>
+      <p style="color: var(--text-secondary); font-size: 14px; line-height: 1.7;">Brazilian charcuterie operations under the Ceratti brand. Faces competitive pressure but environment described as "relatively consistent." Smaller relative to Asia exposure.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============= MOAT ============= -->
+<section class="section" id="moat">
+  <div class="section-header">
+    <div class="section-eyebrow">Competitive Moat</div>
+    <h2 class="section-title">Why Hormel earns 5pt higher ROIC than Tyson</h2>
+    <p class="section-desc">Hormel historically commanded a 30–35% P/E premium to commodity-meat peers because it earned ~490 bps higher ROIC than Tyson Foods. The reason: Hormel sells brands; Tyson sells protein. Brands resist private label trade-down. Commodity protein doesn't.</p>
+  </div>
+
+  <div class="grid-2">
+    <div>
+      <div class="card mb-16">
+        <h3 style="color: var(--accent-soft);">Layer 1 · Direct-Selling Foodservice</h3>
+        <p style="color: var(--text-secondary); font-size: 14px; line-height: 1.7;">Most peers (Tyson, JBS) sell foodservice through third-party brokers who commoditize the relationship. <strong style="color: var(--text-primary);">Hormel built its own direct sales organization</strong> — engineering custom protein solutions tied to specific operator pain points. Bacon 1 took a decade to perfect; FLASH 180 sous-vide chicken is ready in 3 minutes. This is the source of Foodservice's 10 consecutive quarters of organic growth.</p>
+      </div>
+      <div class="card mb-16">
+        <h3 style="color: var(--accent-soft);">Layer 2 · Brand Equity in 40+ Categories</h3>
+        <p style="color: var(--text-secondary); font-size: 14px; line-height: 1.7;">Hormel holds <strong style="color: var(--text-primary);">#1 or #2 market share in over 40 retail categories.</strong> SPAM has zero true competitor (it's a category of one). Wholly Guacamole dominates pre-packaged guac. Jennie-O is #1 in ground turkey. Hormel Pepperoni is #1 in pepperoni. This is what allows pricing power even as input costs rise.</p>
+      </div>
+      <div class="card mb-16">
+        <h3 style="color: var(--accent-soft);">Layer 3 · Supply Chain &amp; Vertical Integration</h3>
+        <p style="color: var(--text-secondary); font-size: 14px; line-height: 1.7;">Vertically integrated turkey: <strong style="color: var(--text-primary);">~160 farms and 5 plants Hormel owns directly.</strong> Means turkey input cost = grain &amp; fuel, not market meat prices. Recently integrated o9 Solutions AI Digital Brain across 70-site network for AI-driven demand forecasting and logistics optimization.</p>
+      </div>
+      <div class="card">
+        <h3 style="color: var(--accent-soft);">Layer 4 · Capital Discipline &amp; Balance Sheet</h3>
+        <p style="color: var(--text-secondary); font-size: 14px; line-height: 1.7;"><strong style="color: var(--text-primary);">Net Debt / EBITDA = 1.7×</strong> (vs CAG 4×, GIS 4×). $750M undrawn revolver. Interest coverage 9.2× (FY25). Conservative leverage gives management runway to execute the turnaround without financial pressure. The Hormel Foundation owns 46.62% of equity — a long-duration anchor.</p>
+      </div>
+    </div>
+    <div>
+      <div class="card" style="height: 100%;">
+        <h3 class="mb-24">The four-layer moat</h3>
+        <div class="moat-rings">
+          <div class="moat-ring moat-ring-1">
+            <span class="moat-label">Foodservice direct-selling</span>
+          </div>
+          <div class="moat-ring moat-ring-2">
+            <span class="moat-label">40+ category leaders</span>
+          </div>
+          <div class="moat-ring moat-ring-3">
+            <span class="moat-label">Vertical integration</span>
+          </div>
+          <div class="moat-ring moat-ring-4">
+            <div class="moat-core-text">
+              CORE<br>
+              <span style="font-size: 22px;">PRICING</span><br>
+              <span style="font-size: 22px;">POWER</span>
+            </div>
+          </div>
+        </div>
+        <p style="color: var(--text-secondary); font-size: 13px; line-height: 1.6; margin-top: 32px; text-align: center;">A direct sales organization, dominant brand share, and vertical integration combine to produce structural pricing power — even at multi-year low valuation, the moat is intact.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============= COMPETITION ============= -->
+<section class="section" id="competition">
+  <div class="section-header">
+    <div class="section-eyebrow">Competitive Landscape</div>
+    <h2 class="section-title">Hormel vs. the protein giants</h2>
+    <p class="section-desc">In retail meat, Hormel competes with vertically-integrated commodity packers (Tyson, JBS, Cargill, Smithfield) plus packaged food peers (Kraft Heinz, ConAgra). Hormel's branded mix is the key differentiator. The chart below shows why investors pay a P/E premium for Hormel — branded stability earns multiple expansion that commodity exposure does not.</p>
+  </div>
+
+  <div class="chart-wrap mb-24">
+    <h3>Forward EV/EBITDA — Hormel vs peers (2026E)</h3>
+    <div class="chart-sub">JPMorgan: HRL trades at 10.2× — comparable to large-cap food average, in line with own forward multiples</div>
+    <div class="chart-canvas"><canvas id="chart-peer-multiple"></canvas></div>
+  </div>
+
+  <div class="card-grid cols-2">
+    <div class="card">
+      <h3>Tyson Foods (TSN)</h3>
+      <p style="color: var(--text-secondary); font-size: 14px; line-height: 1.7;">Larger scale ($29.6B EV vs HRL $13.7B). Strong brands (Jimmy Dean, Hillshire Farm) but heavily indexed to commodity beef, pork, chicken cycles. <strong style="color: var(--text-primary);">Frequently outspends Hormel and Smithfield on trade promotion</strong> — driving volume at expense of pricing. Currently capturing share in value-added chicken away from butcher counter.</p>
+      <div class="kpi-row mt-24">
+        <div class="kpi"><div class="kpi-label">EV</div><div class="kpi-value">$29.6B</div></div>
+        <div class="kpi"><div class="kpi-label">vs HRL</div><div class="kpi-value">2.2×</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>JBS &amp; Cargill</h3>
+      <p style="color: var(--text-secondary); font-size: 14px; line-height: 1.7;">Massive supply-chain juggernauts. Compete on raw scale and aggressive pricing. Industry executives note JBS &amp; Cargill <strong style="color: var(--text-primary);">lack the sophisticated retail innovation culture and consumer brand authority Hormel has</strong>. JBS trades at ~7× P/E (HSBC) due to commodity earnings volatility.</p>
+      <div class="kpi-row mt-24">
+        <div class="kpi"><div class="kpi-label">JBS P/E</div><div class="kpi-value">~7×</div></div>
+        <div class="kpi"><div class="kpi-label">HRL P/E</div><div class="kpi-value">~16×</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Smithfield Foods (SFD)</h3>
+      <p style="color: var(--text-secondary); font-size: 14px; line-height: 1.7;">Strategic pivot to packaged meats over hog farming. Increasingly head-to-head with Hormel in value-added space. Maintains volume share via deflationary pricing on Eckrich. <strong style="color: var(--text-primary);">Generally trails Hormel in product innovation</strong> per channel checks.</p>
+    </div>
+
+    <div class="card">
+      <h3>Private Label</h3>
+      <p style="color: var(--text-secondary); font-size: 14px; line-height: 1.7;">The structural threat. Inflation drives consumer trade-down. <strong style="color: var(--text-primary);">Applegate sales declining double-digit</strong> per recent grocery channel checks as stretched consumers migrate to cheaper alternatives. Hormel responding by exiting low-margin generic contracts (e.g., private-label snack nuts) and focusing on flagship brands.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============= TRANSFORM & MODERNIZE ============= -->
+<section class="section">
+  <div class="section-header">
+    <div class="section-eyebrow">Transform &amp; Modernize</div>
+    <h2 class="section-title">The $250M operating income lever</h2>
+    <p class="section-desc">Management's signature initiative. T&amp;M targets $250M of cumulative operating income growth by FY26 through supply chain optimization, network rationalization, AI-driven demand forecasting, and SG&amp;A reduction. <strong>$200M cumulative benefit already realized through FY24-FY25.</strong> The program defines whether the bull case plays out.</p>
+  </div>
+
+  <div class="grid-2">
+    <div class="chart-wrap">
+      <h3>T&amp;M cumulative operating income lift</h3>
+      <div class="chart-sub">Building toward $250M run-rate by end FY26</div>
+      <div class="chart-canvas"><canvas id="chart-tm"></canvas></div>
+    </div>
+    <div>
+      <div class="card mb-16">
+        <h3>What T&amp;M actually does</h3>
+        <p style="color: var(--text-secondary); font-size: 14px; line-height: 1.7;">▶ <strong>o9 Solutions AI platform</strong> integrated across 70-site supply chain — replaces disconnected manual tools with ML-driven demand forecasting and truckload optimization.</p>
+        <p style="color: var(--text-secondary); font-size: 14px; line-height: 1.7;">▶ <strong>SKU rationalization</strong> — exited private label snack nuts, simplified portfolio.</p>
+        <p style="color: var(--text-secondary); font-size: 14px; line-height: 1.7;">▶ <strong>Org restructuring</strong> — cut ~250 corporate &amp; sales roles (~9% of corporate). $20-25M one-time cost. $50M annualized SG&amp;A savings starting Q2 FY26.</p>
+        <p style="color: var(--text-secondary); font-size: 14px; line-height: 1.7;">▶ <strong>Vertical integration of Jennie-O</strong> — keeps tom turkey complex (value-added) while divesting whole-bird hen business.</p>
+        <p style="color: var(--text-secondary); font-size: 14px; line-height: 1.7;">▶ <strong>Generative AI for marketing</strong> — Skippy team reportedly generated 25 seasonally-relevant marketing pieces in a single day.</p>
+      </div>
+      <div class="card">
+        <h3>The unanswered question</h3>
+        <p style="color: var(--text-secondary); font-size: 14px; line-height: 1.7;">Piper Sandler flagged that management discloses <strong style="color: var(--text-primary);">net</strong> savings ($200M lift) but not <strong style="color: var(--text-primary);">gross</strong> savings — making it hard for investors to handicap execution risk. Payback under 12 months claimed; gross savings 2–3× implementation cost. <strong>Concrete margin recovery in H2 FY26 is the single biggest catalyst for re-rating.</strong></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============= FINANCIALS ============= -->
+<section class="section" id="financials">
+  <div class="section-header">
+    <div class="section-eyebrow">Financial Performance</div>
+    <h2 class="section-title">Three years of margin compression — recovery starts now</h2>
+    <p class="section-desc">FY25 was the trough. FY26 management guides $1.43–$1.51 adj EPS (+4–10% YoY). The core question: do margins recover via T&amp;M + pricing, or do they get stuck due to pork supply / freight inflation?</p>
+  </div>
+
+  <div class="kpi-row">
+    <div class="kpi"><div class="kpi-label">FY25 Revenue</div><div class="kpi-value">$12.10B</div><div class="kpi-delta up">+1.6% YoY</div></div>
+    <div class="kpi"><div class="kpi-label">FY25 Adj EBITDA</div><div class="kpi-value">$1.28B</div><div class="kpi-delta down">−8.6% YoY</div></div>
+    <div class="kpi"><div class="kpi-label">FY25 Operating Margin</div><div class="kpi-value">8.4%</div><div class="kpi-delta down">−170 bps</div></div>
+    <div class="kpi"><div class="kpi-label">FY25 FCF</div><div class="kpi-value">$573M</div><div class="kpi-delta down">−45% YoY</div></div>
+    <div class="kpi"><div class="kpi-label">Net Debt / EBITDA</div><div class="kpi-value">1.7×</div><div class="kpi-delta">conservative</div></div>
+    <div class="kpi"><div class="kpi-label">Cash on hand</div><div class="kpi-value">$868M</div><div class="kpi-delta up">+$197M Q/Q</div></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="chart-wrap">
+      <h3>Revenue, EBITDA &amp; FCF (FY23–FY28E)</h3>
+      <div class="chart-sub">Top line resilient; profitability bottoms FY25 then recovers</div>
+      <div class="chart-canvas-tall"><canvas id="chart-financials"></canvas></div>
+    </div>
+    <div class="chart-wrap">
+      <h3>EPS trajectory — guidance vs reality</h3>
+      <div class="chart-sub">JPM: HRL EPS came below initial guidance in 7 of last 9 years</div>
+      <div class="chart-canvas-tall"><canvas id="chart-eps"></canvas></div>
+    </div>
+  </div>
+
+  <div class="grid-2 mt-32">
+    <div class="chart-wrap">
+      <h3>Margin trend — operating, EBITDA, gross</h3>
+      <div class="chart-sub">FY25 trough; FY26-28 recovery dependent on T&amp;M execution</div>
+      <div class="chart-canvas"><canvas id="chart-margins"></canvas></div>
+    </div>
+    <div class="chart-wrap">
+      <h3>60 years of dividend growth — Aristocrat status</h3>
+      <div class="chart-sub">$1.17 annualized · 5.5% yield · 390 consecutive quarterly payments since 1928</div>
+      <div class="chart-canvas"><canvas id="chart-dividend"></canvas></div>
+    </div>
+  </div>
+
+  <div class="card mt-32">
+    <h3>Capital structure (Q1 FY26)</h3>
+    <div class="table-wrap mt-16">
+      <table>
+        <thead>
+          <tr><th>Senior Unsecured Note</th><th>Coupon</th><th>Maturity</th><th class="num">Principal</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>2027 Notes</td><td class="num">4.800%</td><td>March 2027</td><td class="num">$500M</td></tr>
+          <tr><td>2028 Notes</td><td class="num">1.700%</td><td>June 2028</td><td class="num">$750M</td></tr>
+          <tr><td>2030 Notes</td><td class="num">1.800%</td><td>June 2030</td><td class="num">$1,000M</td></tr>
+          <tr><td>2051 Notes</td><td class="num">3.050%</td><td>June 2051</td><td class="num">$600M</td></tr>
+          <tr><td><strong>Total Debt</strong></td><td>—</td><td>—</td><td class="num"><strong>$2.86B</strong></td></tr>
+          <tr><td>Cash &amp; Short-term Inv</td><td>—</td><td>—</td><td class="num text-bull">$868M</td></tr>
+          <tr><td><strong>Net Debt</strong></td><td>—</td><td>—</td><td class="num"><strong>$1.99B</strong></td></tr>
+          <tr><td>Revolver (undrawn)</td><td>—</td><td>May 2026</td><td class="num">$750M</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============= VALUATION ============= -->
+<section class="section" id="valuation">
+  <div class="section-header">
+    <div class="section-eyebrow">Valuation</div>
+    <h2 class="section-title">At 16.5× forward EPS — multi-year low</h2>
+    <p class="section-desc">Hormel historically traded at a <strong>30–35% P/E premium</strong> to commodity meat peers (Buckingham Research). Today it trades at 16.5–17.5× NTM EPS — a sizable discount to its 22.5× 10-year average. Sell-side price targets cluster at $23–$30 (~12–40% upside). DV Capital sees 100%+ upside to ~$50 by 2028 if margins normalize and 28× EV/FCF returns.</p>
+  </div>
+
+  <h3 class="mb-24" style="font-size: 22px;">Three valuation scenarios</h3>
+  <div class="scenario-grid">
+    <div class="scenario bear">
+      <div class="scenario-label">▼ Bear · Stagnation</div>
+      <div class="scenario-price">$20</div>
+      <div class="scenario-return">−7% downside</div>
+      <p class="scenario-meta">Pork supply pressure persists. Pricing fails to fully offset inflation. Private label gains share. T&amp;M savings consumed by reinvestment. Multiple stays compressed at 14×. (DV Capital floor.)</p>
+    </div>
+    <div class="scenario base">
+      <div class="scenario-label">— Base · Normalize</div>
+      <div class="scenario-price">$26–30</div>
+      <div class="scenario-return">+20–40% upside</div>
+      <p class="scenario-meta">Pork stabilizes mid-FY26. Wave-2 pricing flows through. T&amp;M delivers $250M run-rate. EPS reaches $1.55–$1.65. Multiple at 15–17× implies $26–30. (Stephens, Piper Sandler, Goldman, Barclays consensus.)</p>
+    </div>
+    <div class="scenario bull">
+      <div class="scenario-label">▲ Bull · Re-rating</div>
+      <div class="scenario-price">$50</div>
+      <div class="scenario-return">+130% by 2028</div>
+      <p class="scenario-meta">Margins normalize toward 11.5%+. FCF margin recovers to 8.4%. Multiple re-rates to 28× EV/FCF (10-yr median). Plus 5%+ dividend. ~31% CAGR. (DeepValue Capital base case.)</p>
+    </div>
+  </div>
+
+  <h3 class="mb-24 mt-48" style="font-size: 22px;">Sell-side coverage map</h3>
+  <div class="card" style="padding: 0;">
+    <div class="analyst-row" style="background: var(--bg-elevated); border-bottom: 1px solid var(--border); font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); font-weight: 600;">
+      <span>Broker</span>
+      <span>Rating</span>
+      <span>Price Target</span>
+      <span>Thesis</span>
+    </div>
+    <div class="analyst-row">
+      <span class="a-name">Goldman Sachs</span>
+      <span class="a-rating rating-buy">BUY</span>
+      <span class="a-pt">$29</span>
+      <span class="a-note">Margin recovery via pricing actions, moderating input costs, ongoing T&amp;M savings, plus protein-centric portfolio strength. (Feb 2026)</span>
+    </div>
+    <div class="analyst-row">
+      <span class="a-name">Barclays</span>
+      <span class="a-rating rating-buy">OW</span>
+      <span class="a-pt">$30</span>
+      <span class="a-note">Building blocks in place: pricing actions, better execution, portfolio reshaping. DCF: 7.1% WACC, 2% terminal growth.</span>
+    </div>
+    <div class="analyst-row">
+      <span class="a-name">Stephens</span>
+      <span class="a-rating rating-hold">EW</span>
+      <span class="a-pt">$25–27</span>
+      <span class="a-note">Foodservice resiliency exceptional; awaits proof of sustained Retail margin recovery. 17.5× NTM EPS.</span>
+    </div>
+    <div class="analyst-row">
+      <span class="a-name">Piper Sandler</span>
+      <span class="a-rating rating-hold">Neutral</span>
+      <span class="a-pt">$26</span>
+      <span class="a-note">Portfolio reshaping reduces volatility. T&amp;M gross savings target unknown — execution risk hard to handicap. 16.5× CY27E EPS.</span>
+    </div>
+    <div class="analyst-row">
+      <span class="a-name">JPMorgan</span>
+      <span class="a-rating rating-hold">Neutral</span>
+      <span class="a-pt">$23</span>
+      <span class="a-note">⬇ DOWNGRADED Apr 2026. Mounting pork supply risk + freight inflation + turkey divestiture dilutive to FY27. EPS came below guide 7 of last 9 yrs.</span>
+    </div>
+    <div class="analyst-row">
+      <span class="a-name">Oppenheimer</span>
+      <span class="a-rating rating-hold">Perform</span>
+      <span class="a-pt">N/A</span>
+      <span class="a-note">Valuation reflects sluggish historical EPS growth; new leadership encouraging but yet to prove out execution.</span>
+    </div>
+    <div class="analyst-row">
+      <span class="a-name">DeepValue Capital</span>
+      <span class="a-rating rating-buy">BUY</span>
+      <span class="a-pt">$50 (2028)</span>
+      <span class="a-note">~31% CAGR + 5% dividend yield. 28× EV/FCF on $1.09B 2028 FCF. New 16% portfolio position (Jan 2026).</span>
+    </div>
+  </div>
+
+  <div class="grid-2 mt-48">
+    <div class="chart-wrap">
+      <h3>Forward P/E — multi-year low</h3>
+      <div class="chart-sub">Currently 15.6× FY26E vs 22.5× 10-yr avg</div>
+      <div class="chart-canvas"><canvas id="chart-pe"></canvas></div>
+    </div>
+    <div class="chart-wrap">
+      <h3>Precedent food M&amp;A (5-yr avg multiples)</h3>
+      <div class="chart-sub">Branded acquisitions clear at 50% premium to baseline</div>
+      <div class="chart-canvas"><canvas id="chart-precedent"></canvas></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============= BULL VS BEAR ============= -->
+<section class="section" id="bull-bear">
+  <div class="section-header">
+    <div class="section-eyebrow">Investment Debate</div>
+    <h2 class="section-title">Bull case vs bear case</h2>
+    <p class="section-desc">The market is genuinely split on whether Hormel's transformation can outrun commodity headwinds. Here's how each side argues it.</p>
+  </div>
+
+  <div class="bb-content">
+    <div class="bb-card bull">
+      <h3>▲ THE BULL CASE</h3>
+      <ul>
+        <li><strong>Foodservice resilience.</strong> 10 consecutive quarters of organic growth. Direct-selling moat against Tyson/JBS broker model. Faster margin recovery than Retail because of contract structure.</li>
+        <li><strong>$250M T&amp;M lift fully embedded by FY26.</strong> $200M already realized. Path to double-digit operating margins per Oppenheimer.</li>
+        <li><strong>Portfolio dramatically de-risked.</strong> Whole-bird turkey divested (April 2026). Justin's spun off (Dec 2025). Private label snack nuts exited. Commodity profits now low single-digit % of EBIT (Stephens).</li>
+        <li><strong>Multi-year low valuation.</strong> 16.5× CY27E vs 22.5× 10-yr avg. 5.5% dividend yield (S&amp;P 500: 1%, staples: 2.6%). 60 consecutive years of dividend raises.</li>
+        <li><strong>Protein consumption tailwind.</strong> 70% of Americans actively consuming more protein (vs 59% in 2022). 12% of US adults on GLP-1 (need protein to preserve muscle). 23% of Americans on high-protein diet (vs 4% in 2018).</li>
+        <li><strong>Balance sheet flexibility.</strong> Net debt / EBITDA 1.7× (vs CAG/GIS at 4×). Hormel Foundation 46.62% ownership = patient capital. Clean BS = M&amp;A optionality.</li>
+        <li><strong>Brand equity intact.</strong> SPAM continues breaking sales records (musubi 100M units in Japan). Wholly Guacamole dominates. Jennie-O #1 in ground turkey. Planters fully recovered post-Little Rock fire.</li>
+        <li><strong>Pricing already implemented.</strong> Wave 1 (Q1 FY26) and Wave 2 (Q2 FY26) of retail price increases now flowing through. Total price/mix +5.5% in Q1 FY26 (above expectations).</li>
+      </ul>
+    </div>
+
+    <div class="bb-card bear">
+      <h3>▼ THE BEAR CASE</h3>
+      <ul>
+        <li><strong>Pork supply about to get worse.</strong> PRRS re-emerged winter 2025-26. USDA 1Q26 farrowing −1.5% YoY; 3Q26 intentions −2.1%. Pork in cold storage at decade lows (JPM downgrade, April 2026).</li>
+        <li><strong>Freight inflation persistent.</strong> Refrigerated rates jumped late Q1; spot rates rising; carriers not honoring contracts. Worst-case −100 bps gross margin headwind (per OFRM).</li>
+        <li><strong>Whole-bird turkey divestiture dilutive in FY27.</strong> Industry currently in upcycle (whole hen prices at decade highs +80% YoY). Hormel selling at the upcycle peak. JPM models earnings dilution into FY27.</li>
+        <li><strong>EPS misses guidance 7 of last 9 years</strong> (JPMorgan). Management has structurally over-promised. New CEO not finalized until October 2026 — extended uncertainty.</li>
+        <li><strong>Pricing elasticity rising.</strong> Recent ground turkey price hike triggered commensurate volume decline (vs minor elasticity in earlier waves). Planters volume now negative YoY despite plant restoration.</li>
+        <li><strong>Tyson taking share via promotional spend.</strong> Aggressive trade promotion in value-added chicken. Applegate sales declining double-digit per channel checks. Private label encroachment in deli, bacon, prepared meats.</li>
+        <li><strong>Retail volume declining 5.8%.</strong> Q1 FY26 Retail volumes well below Piper Sandler's +2.5% estimate. Suggests price increases destroying volume rather than passing through cleanly.</li>
+        <li><strong>Sluggish historical execution.</strong> Oppenheimer: "Management has historically struggled to drive consistent EPS and cash flow growth in line with stated long-term targets." T&amp;M gross savings target undisclosed.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============= RISKS ============= -->
+<section class="section" id="risks">
+  <div class="section-header">
+    <div class="section-eyebrow">Risk Map</div>
+    <h2 class="section-title">What could break the thesis</h2>
+    <p class="section-desc">Mapping the risks by likelihood and magnitude. Color-coded by severity.</p>
+  </div>
+
+  <div class="risk-matrix">
+    <div class="risk-item high">
+      <div class="risk-header">
+        <h4>Pork supply shock (PRRS)</h4>
+        <span class="risk-tag">HIGH</span>
+      </div>
+      <p>Porcine Reproductive and Respiratory Syndrome re-emerged winter 2025-26. Iowa State University data: positive case rate above 2024 levels. USDA reports farrowing −1.5% Y/Y in Q1 26. Lagged supply effect on summer 2026 hog availability. <strong>Direct impact: pork is 45% of HRL's input costs.</strong></p>
+    </div>
+    <div class="risk-item high">
+      <div class="risk-header">
+        <h4>Freight cost inflation</h4>
+        <span class="risk-tag">HIGH</span>
+      </div>
+      <p>Refrigerated transport rates surged late Q1 FY26 due to driver shortages and weather. Carriers reportedly not honoring contracted rates, forcing spot purchases. JPM flagged as key reason pork-supply assumption likely wrong.</p>
+    </div>
+    <div class="risk-item high">
+      <div class="risk-header">
+        <h4>Private label encroachment</h4>
+        <span class="risk-tag">HIGH</span>
+      </div>
+      <p>Sustained inflation drives consumer trade-down to generic alternatives. Applegate experiencing double-digit dollar &amp; unit declines per grocery channel checks. Wave-2 pricing risks accelerating this dynamic.</p>
+    </div>
+    <div class="risk-item medium">
+      <div class="risk-header">
+        <h4>Highly Pathogenic Avian Influenza (HPAI)</h4>
+        <span class="risk-tag">MEDIUM</span>
+      </div>
+      <p>Turkey flock vulnerability — particularly Minnesota / Wisconsin where Hormel concentrated. Recent cases minor relative to 2022/23 outbreaks per JPM. With whole-bird divestiture, exposure now narrowed to value-added Jennie-O.</p>
+    </div>
+    <div class="risk-item medium">
+      <div class="risk-header">
+        <h4>Beef inflation</h4>
+        <span class="risk-tag">MEDIUM</span>
+      </div>
+      <p>Beef prices ended 2025 +20% YoY. Cattle herd numbers structurally low. Beef = 15% of HRL inputs. Will continue pressuring deli/refrigerated until herd rebuilds (multi-year cycle).</p>
+    </div>
+    <div class="risk-item medium">
+      <div class="risk-header">
+        <h4>CEO succession execution</h4>
+        <span class="risk-tag">MEDIUM</span>
+      </div>
+      <p>Two-step transition: Jeff Ettinger (interim) → John Ghingo (permanent Oct 2026). Jacinth Smiley (CFO) departed late 2025. Donald Monk first-ever CTO Feb 2026. Multiple leadership transitions in margin-pressured environment is a coordination risk.</p>
+    </div>
+    <div class="risk-item medium">
+      <div class="risk-header">
+        <h4>T&amp;M execution shortfall</h4>
+        <span class="risk-tag">MEDIUM</span>
+      </div>
+      <p>$250M target requires sustained execution. Gross savings figure undisclosed (Piper Sandler concern). If FY26 H2 doesn't show margin acceleration, full-year guidance ($1.43–$1.51 EPS) is at risk.</p>
+    </div>
+    <div class="risk-item low">
+      <div class="risk-header">
+        <h4>Tariffs on supplies, steel, aluminum</h4>
+        <span class="risk-tag">LOW</span>
+      </div>
+      <p>$25–35M FY26 impact already in guidance. Manageable absolute magnitude relative to $1.05B operating income.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============= LEADERSHIP & GOVERNANCE ============= -->
+<section class="section">
+  <div class="section-header">
+    <div class="section-eyebrow">Leadership &amp; Governance</div>
+    <h2 class="section-title">Major leadership transition mid-turnaround</h2>
+    <p class="section-desc">An unusual moment. Long-time CEO Jim Snee retired July 2025. Former CEO Jeff Ettinger is back as interim. Permanent CEO (likely John Ghingo, current President) expected October 2026. New CFO and first-ever CTO appointed in 2026. The Hormel Foundation owns 46.62% of stock — an extremely unusual ownership structure for an S&amp;P 500 company.</p>
+  </div>
+
+  <div class="grid-2">
+    <div>
+      <h3 class="mb-24">Recent timeline</h3>
+      <div class="timeline">
+        <div class="timeline-item">
+          <div class="t-date">July 2025</div>
+          <div class="t-title">CEO Jim Snee retires</div>
+          <div class="t-desc">Long-time CEO ends tenure. Board appoints former CEO Jeff Ettinger as Interim CEO; promotes John Ghingo to President.</div>
+        </div>
+        <div class="timeline-item">
+          <div class="t-date">August 2025</div>
+          <div class="t-title">Restructuring plan announced</div>
+          <div class="t-desc">~250 corporate &amp; sales roles eliminated. $20–25M one-time costs. Annualized SG&amp;A savings flow through Q2 FY26.</div>
+        </div>
+        <div class="timeline-item">
+          <div class="t-date">October 2025</div>
+          <div class="t-title">CFO Jacinth Smiley departs</div>
+          <div class="t-desc">Paul Kuehneman (30+ year veteran) named Interim CFO and Controller. Negative pre-announcement on Q4 FY25 EPS (~$0.08–0.09 cut).</div>
+        </div>
+        <div class="timeline-item">
+          <div class="t-date">December 2025</div>
+          <div class="t-title">Justin's divestiture closes</div>
+          <div class="t-desc">51% sold to Forward Consumer Partners at $125M EV. Hormel retains 49%. $77.3M net cash. Reduces complexity.</div>
+        </div>
+        <div class="timeline-item">
+          <div class="t-date">February 2026</div>
+          <div class="t-title">First-ever CTO appointed</div>
+          <div class="t-desc">Donald Monk named enterprise-wide CTO — supports o9 Solutions integration and broader digital transformation.</div>
+        </div>
+        <div class="timeline-item">
+          <div class="t-date">February 2026</div>
+          <div class="t-title">Whole-bird turkey divestiture announced</div>
+          <div class="t-desc">Definitive agreement with Life-Science Innovations (LSI). Hen operations sold; Jennie-O tom turkey complex retained.</div>
+        </div>
+        <div class="timeline-item">
+          <div class="t-date">April 2026</div>
+          <div class="t-title">Whole-bird turkey deal closes</div>
+          <div class="t-desc">Transaction completed. Reduces commodity profits to low-single-digit % of EBIT (per Stephens).</div>
+        </div>
+        <div class="timeline-item">
+          <div class="t-date">October 2026 (expected)</div>
+          <div class="t-title">John Ghingo becomes permanent CEO</div>
+          <div class="t-desc">Two-step succession completes. Critical inflection point for the turnaround narrative.</div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card mb-16">
+        <h3>The Hormel Foundation — 46.62% owner</h3>
+        <p style="color: var(--text-secondary); font-size: 14px; line-height: 1.7;">An extremely unusual governance feature. The Hormel Foundation, a charitable trust founded by Jay C. Hormel (son of founder George A.), owns nearly half the company. <strong style="color: var(--text-primary);">Acts as patient, long-duration capital</strong> — limits hostile M&amp;A risk and aligns the company with multi-decade decision-making horizons. Funds Austin, MN community.</p>
+      </div>
+      <div class="card mb-16">
+        <h3>Executive team</h3>
+        <p style="color: var(--text-secondary); font-size: 14px; line-height: 1.7;">▶ <strong>Jeff Ettinger</strong> — Interim CEO (former CEO 2005–2016, returning during transition)</p>
+        <p style="color: var(--text-secondary); font-size: 14px; line-height: 1.7;">▶ <strong>John Ghingo</strong> — President (expected permanent CEO Oct 2026). Joined HRL via Applegate acquisition.</p>
+        <p style="color: var(--text-secondary); font-size: 14px; line-height: 1.7;">▶ <strong>Paul Kuehneman</strong> — Interim CFO &amp; Controller. 30+ year veteran.</p>
+        <p style="color: var(--text-secondary); font-size: 14px; line-height: 1.7;">▶ <strong>Donald Monk</strong> — Chief Technology Officer (first-ever, appointed Feb 2026). Driving o9 / digital transformation.</p>
+      </div>
+      <div class="card">
+        <h3>Capital allocation waterfall</h3>
+        <p style="color: var(--text-secondary); font-size: 14px; line-height: 1.7;"><strong style="color: var(--text-primary);">Tier 1 (required):</strong> maintenance capex, dividend, debt service, pension obligations.</p>
+        <p style="color: var(--text-secondary); font-size: 14px; line-height: 1.7;"><strong style="color: var(--text-primary);">Tier 2 (strategic growth):</strong> targeted value-added capacity expansions, technology, M&amp;A.</p>
+        <p style="color: var(--text-secondary); font-size: 14px; line-height: 1.7;"><strong style="color: var(--text-primary);">Tier 3 (opportunistic):</strong> early debt repayment, share repurchases. FY26 capex guided $260–290M, indexed toward data, infrastructure, equipment.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============= INDUSTRY TAILWINDS ============= -->
+<section class="section">
+  <div class="section-header">
+    <div class="section-eyebrow">Structural Tailwinds</div>
+    <h2 class="section-title">The protein consumption mega-trend</h2>
+    <p class="section-desc">Beyond commodity cycles, two structural shifts support Hormel's portfolio: rising US protein consumption and the GLP-1 effect. The data is strong.</p>
+  </div>
+
+  <div class="grid-2">
+    <div class="chart-wrap">
+      <h3>Americans actively trying to consume protein</h3>
+      <div class="chart-sub">IFIC Food &amp; Health Survey · % of US adults</div>
+      <div class="chart-canvas"><canvas id="chart-protein-trend"></canvas></div>
+    </div>
+    <div class="chart-wrap">
+      <h3>High-protein diet adoption</h3>
+      <div class="chart-sub">Self-reported high-protein diet · 2018-2025</div>
+      <div class="chart-canvas"><canvas id="chart-highprotein"></canvas></div>
+    </div>
+  </div>
+
+  <div class="card-grid cols-3 mt-32">
+    <div class="card">
+      <h3>The GLP-1 effect</h3>
+      <p style="color: var(--text-secondary); font-size: 14px; line-height: 1.7;">12% of US adults currently use GLP-1 drugs (Kaiser Family Foundation 2025). Endocrine Society guidance: <strong>inadequate protein during GLP-1 treatment risks lean muscle loss</strong>. Clinicians and patients prioritize protein consumption. Direct tailwind for Hormel's branded protein portfolio.</p>
+    </div>
+    <div class="card">
+      <h3>Per-capita protein availability</h3>
+      <p style="color: var(--text-secondary); font-size: 14px; line-height: 1.7;">USDA projects 226 lbs/capita (2025) → 227 lbs (2026) → modest growth through 2028. Poultry &amp; turkey leading; beef constrained by herd cycle. Stable demand floor.</p>
+    </div>
+    <div class="card">
+      <h3>Snacking premiumization</h3>
+      <p style="color: var(--text-secondary); font-size: 14px; line-height: 1.7;">Protein drinks, powders, supplements grew 18% in 2024 (Circana). 38% of consumers cite protein content as #1 health indicator at shelf. Planters protein-snacking innovation aligned with this shift.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============= LIVE CHART ============= -->
+<section class="section">
+  <div class="section-header">
+    <div class="section-eyebrow">Live Market</div>
+    <h2 class="section-title">Real-time price chart</h2>
+    <p class="section-desc">Live TradingView widget. Use this to confirm current price action against the fundamental thesis above.</p>
+  </div>
+  <div class="tv-wrap">
+    <div class="tradingview-widget-container" style="height: 100%; width: 100%;">
+      <div id="tradingview-widget" style="height: 100%; width: 100%;"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============= KEY TAKEAWAYS ============= -->
+<section class="section">
+  <div class="section-header">
+    <div class="section-eyebrow">Conclusion</div>
+    <h2 class="section-title">The 5 things to remember about Hormel</h2>
+  </div>
+
+  <div class="card-grid cols-2">
+    <div class="card">
+      <h3>1. It's a brand company, not a meat company</h3>
+      <p style="color: var(--text-secondary); font-size: 14px; line-height: 1.7;">40+ brands, #1 or #2 share in 40+ categories. The Planters acquisition (2021) was the inflection — Hormel is now positioning as a center-of-store CPG with snacking, deli, prepared meals, and protein. Commodity profits = low single-digit % of EBIT post-divestitures.</p>
+    </div>
+    <div class="card">
+      <h3>2. Foodservice is the crown jewel</h3>
+      <p style="color: var(--text-secondary); font-size: 14px; line-height: 1.7;">10 consecutive quarters of organic growth. Direct sales force vs broker-led peers. Solves restaurant labor shortages with engineered products like Bacon 1 and FLASH 180. Carrying the entire P&amp;L right now.</p>
+    </div>
+    <div class="card">
+      <h3>3. Margin compression is cyclical, not structural</h3>
+      <p style="color: var(--text-secondary); font-size: 14px; line-height: 1.7;">FY25 was the trough — 8.4% operating margin (vs 10–12% historical). Recovery dependent on (a) pork/beef stabilization, (b) Wave-2 pricing flowing through, (c) T&amp;M $250M lift fully embedded. Stephens, Goldman, Barclays bullish. JPM cautious on pork.</p>
+    </div>
+    <div class="card">
+      <h3>4. The dividend is real and the BS is clean</h3>
+      <p style="color: var(--text-secondary); font-size: 14px; line-height: 1.7;">60 consecutive years of dividend increases. 390 consecutive quarterly dividends since 1928. Net debt / EBITDA 1.7×. $750M undrawn revolver. Hormel Foundation 46.62% owner = patient capital. You're paid to wait.</p>
+    </div>
+    <div class="card">
+      <h3>5. Multi-year low valuation, asymmetric setup</h3>
+      <p style="color: var(--text-secondary); font-size: 14px; line-height: 1.7;">Currently 16.5× CY27E EPS vs 22.5× 10-yr avg. Sell-side PT range $23–30 (~12–40% upside). Bull case (DV Capital): $50 by 2028 (~31% CAGR). Bear case (DV Capital floor): $20 (~7% downside). Asymmetric reward profile if T&amp;M and pricing execution materialize.</p>
+    </div>
+    <div class="card">
+      <h3>What to monitor</h3>
+      <ul style="list-style: none; padding: 0;">
+        <li style="padding: 8px 0; color: var(--text-secondary); font-size: 14px; border-bottom: 1px solid var(--border);">▶ Q2 FY26 (May 2026): Wave-2 pricing flow-through; freight cost trajectory</li>
+        <li style="padding: 8px 0; color: var(--text-secondary); font-size: 14px; border-bottom: 1px solid var(--border);">▶ Q3 FY26 (Aug 2026): H2 margin acceleration — most critical proof point</li>
+        <li style="padding: 8px 0; color: var(--text-secondary); font-size: 14px; border-bottom: 1px solid var(--border);">▶ Oct 2026: John Ghingo named permanent CEO</li>
+        <li style="padding: 8px 0; color: var(--text-secondary); font-size: 14px; border-bottom: 1px solid var(--border);">▶ USDA Hogs &amp; Pigs report (quarterly): farrowing intentions, PRRS spread</li>
+        <li style="padding: 8px 0; color: var(--text-secondary); font-size: 14px;">▶ Refrigerated freight rates (Bloomberg): trajectory through summer 2026</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============= FOOTER ============= -->
+<footer class="footer">
+  <div class="footer-inner">
+    <p>Sources: Hormel Foods Q1 FY26 earnings release &amp; 10-Q (Feb 2026), FY25 10-K (Dec 2025), 2025 Annual Report. Sell-side research: Goldman Sachs (Feb 2026), JPMorgan (Apr 2026), Barclays (Feb 2026), Stephens, Piper Sandler, Oppenheimer. Industry research: AlphaSense (May 2026), DeepValue Capital (Jan 2026), USDA, Circana, IFIC. Stock price data as of indicated reference date. The dashboard synthesizes ~10 institutional research documents totaling 200+ pages.</p>
+    <p><strong>Not investment advice.</strong> This dashboard is for educational and research purposes only. Always consult a registered investment advisor before making investment decisions. Past performance is not indicative of future results.</p>
+    <small>Built with Chart.js, Leaflet, TradingView · Single-page HTML dashboard · Hormel Foods Corp · NYSE: HRL</small>
+  </div>
+</footer>
+
+<!-- ============= TRADINGVIEW WIDGET ============= -->
+<script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
+
+<script>
+  // ===== TRADINGVIEW WIDGET =====
+  new TradingView.widget({
+    "width": "100%",
+    "height": "100%",
+    "symbol": "NYSE:HRL",
+    "interval": "D",
+    "timezone": "America/New_York",
+    "theme": "dark",
+    "style": "1",
+    "locale": "en",
+    "toolbar_bg": "#1a2236",
+    "enable_publishing": false,
+    "hide_side_toolbar": false,
+    "allow_symbol_change": true,
+    "studies": ["MASimple@tv-basicstudies"],
+    "container_id": "tradingview-widget"
+  });
+
+  // ===== ANIMATED COUNTERS =====
+  function animateCounter(el) {
+    const target = parseFloat(el.dataset.target);
+    const decimals = parseInt(el.dataset.decimals || 0);
+    const duration = 1500;
+    const start = performance.now();
+
+    function tick(now) {
+      const elapsed = now - start;
+      const progress = Math.min(elapsed / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const value = target * eased;
+      el.textContent = value.toFixed(decimals);
+      if (progress < 1) requestAnimationFrame(tick);
+      else el.textContent = target.toFixed(decimals);
+    }
+    requestAnimationFrame(tick);
+  }
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        animateCounter(entry.target);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.3 });
+  document.querySelectorAll('.counter').forEach(el => observer.observe(el));
+
+  // ===== CHART.JS DEFAULTS =====
+  Chart.defaults.color = '#a0aac0';
+  Chart.defaults.borderColor = '#2a3454';
+  Chart.defaults.font.family = "'Inter', sans-serif";
+  Chart.defaults.font.size = 12;
+  if (window.ChartDataLabels) Chart.register(window.ChartDataLabels);
+
+  const HORMEL_RED = '#c8102e';
+  const HORMEL_RED_SOFT = '#ff3854';
+  const GREEN = '#10b981';
+  const RED = '#ef4444';
+  const YELLOW = '#f59e0b';
+  const BLUE = '#3b82f6';
+  const PURPLE = '#8b5cf6';
+  const PINK = '#ec4899';
+
+  // ===== SEGMENT REVENUE PIE =====
+  new Chart(document.getElementById('chart-segment-rev'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Retail', 'Foodservice', 'International'],
+      datasets: [{
+        data: [7456, 3942, 709],
+        backgroundColor: [HORMEL_RED, BLUE, GREEN],
+        borderColor: '#1a2236',
+        borderWidth: 3,
+        hoverOffset: 12
+      }]
+    },
+    options: {
+      maintainAspectRatio: false,
+      cutout: '62%',
+      plugins: {
+        legend: {
+          position: 'bottom',
+          labels: { padding: 14, font: { size: 13, weight: 600 } }
+        },
+        tooltip: {
+          callbacks: {
+            label: (ctx) => `${ctx.label}: $${(ctx.raw / 1000).toFixed(2)}B (${(ctx.raw / 121.07).toFixed(1)}%)`
+          }
+        },
+        datalabels: {
+          color: '#fff',
+          font: { weight: 700, size: 13 },
+          formatter: (v, ctx) => `${(v / 121.07).toFixed(1)}%`
+        }
+      }
+    }
+  });
+
+  // ===== Q1 FY26 SEGMENT PROFIT =====
+  new Chart(document.getElementById('chart-segment-profit'), {
+    type: 'bar',
+    data: {
+      labels: ['Foodservice', 'International', 'Retail'],
+      datasets: [{
+        label: 'Q1 FY26 segment profit YoY change',
+        data: [12.8, 9.9, -19.3],
+        backgroundColor: (ctx) => ctx.parsed.y >= 0 ? GREEN : RED,
+        borderRadius: 8
+      }]
+    },
+    options: {
+      maintainAspectRatio: false,
+      indexAxis: 'y',
+      plugins: {
+        legend: { display: false },
+        datalabels: {
+          color: '#fff',
+          font: { weight: 700 },
+          formatter: v => (v > 0 ? '+' : '') + v + '%',
+          anchor: 'end',
+          align: (ctx) => ctx.parsed.x >= 0 ? 'end' : 'start'
+        },
+        tooltip: {
+          callbacks: {
+            label: (ctx) => `Profit: ${ctx.parsed.x > 0 ? '+' : ''}${ctx.parsed.x}%`
+          }
+        }
+      },
+      scales: {
+        x: {
+          grid: { color: '#2a3454' },
+          ticks: { callback: v => v + '%' }
+        },
+        y: { grid: { display: false } }
+      }
+    }
+  });
+
+  // ===== M&A TIMELINE =====
+  new Chart(document.getElementById('chart-ma'), {
+    type: 'bar',
+    data: {
+      labels: ['Skippy 2013', 'CytoSport 2014', 'Applegate 2015', 'Fontanini 2017', 'Columbus 2017', 'Planters 2021', 'Justin\'s 2025 (sold)', 'Whole Turkey 2026 (sold)'],
+      datasets: [{
+        label: 'Deal value $M',
+        data: [700, 444, 775, 425, 857, 3350, -125, -250],
+        backgroundColor: (ctx) => ctx.parsed.y >= 0 ? HORMEL_RED : RED,
+        borderRadius: 6
+      }]
+    },
+    options: {
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        datalabels: {
+          color: '#fff',
+          font: { weight: 700, size: 11 },
+          formatter: v => '$' + Math.abs(v) + 'M',
+          anchor: 'end',
+          align: 'end'
+        },
+        tooltip: {
+          callbacks: {
+            label: (ctx) => `$${Math.abs(ctx.raw)}M${ctx.raw < 0 ? ' (divestiture)' : ' acquisition'}`
+          }
+        }
+      },
+      scales: {
+        x: { grid: { display: false }, ticks: { font: { size: 11 } } },
+        y: {
+          grid: { color: '#2a3454' },
+          ticks: { callback: v => '$' + v + 'M' }
+        }
+      }
+    }
+  });
+
+  // ===== REVENUE TREND =====
+  new Chart(document.getElementById('chart-rev-trend'), {
+    type: 'bar',
+    data: {
+      labels: ['FY23', 'FY24', 'FY25', 'FY26E', 'FY27E', 'FY28E'],
+      datasets: [{
+        label: 'Revenue $B',
+        data: [12.11, 11.92, 12.10, 12.29, 12.56, 12.85],
+        backgroundColor: (ctx) => ctx.dataIndex >= 3 ? 'rgba(200, 16, 46, 0.5)' : HORMEL_RED,
+        borderColor: HORMEL_RED,
+        borderWidth: (ctx) => ctx.dataIndex >= 3 ? 2 : 0,
+        borderDash: [4, 4],
+        borderRadius: 6
+      }]
+    },
+    options: {
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        datalabels: {
+          color: '#fff',
+          font: { weight: 700 },
+          formatter: v => '$' + v + 'B',
+          anchor: 'end',
+          align: 'end'
+        }
+      },
+      scales: {
+        x: { grid: { display: false } },
+        y: {
+          grid: { color: '#2a3454' },
+          ticks: { callback: v => '$' + v + 'B' },
+          min: 11
+        }
+      }
+    }
+  });
+
+  // ===== Q1 FY26 PRICING VS VOL =====
+  new Chart(document.getElementById('chart-pricing-vol'), {
+    type: 'bar',
+    data: {
+      labels: ['Retail', 'Foodservice', 'International', 'Total HRL'],
+      datasets: [
+        {
+          label: 'Volume',
+          data: [-5.8, 0.2, 1.2, -3.9],
+          backgroundColor: 'rgba(239, 68, 68, 0.7)',
+          borderRadius: 4,
+          stack: 'stack1'
+        },
+        {
+          label: 'Pricing / Mix',
+          data: [3.6, 7.1, 6.4, 5.5],
+          backgroundColor: 'rgba(16, 185, 129, 0.7)',
+          borderRadius: 4,
+          stack: 'stack1'
+        }
+      ]
+    },
+    options: {
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom' },
+        datalabels: { display: false },
+        tooltip: {
+          callbacks: {
+            label: (ctx) => `${ctx.dataset.label}: ${ctx.raw > 0 ? '+' : ''}${ctx.raw}%`
+          }
+        }
+      },
+      scales: {
+        x: { grid: { display: false }, stacked: true },
+        y: {
+          grid: { color: '#2a3454' },
+          stacked: true,
+          ticks: { callback: v => v + '%' }
+        }
+      }
+    }
+  });
+
+  // ===== MARGIN BRIDGE =====
+  new Chart(document.getElementById('chart-margin-bridge'), {
+    type: 'line',
+    data: {
+      labels: ['Q1 FY25', 'Q2 FY25', 'Q3 FY25', 'Q4 FY25', 'Q1 FY26', 'Q2 FY26E', 'Q3 FY26E', 'Q4 FY26E'],
+      datasets: [
+        {
+          label: 'Operating Margin %',
+          data: [9.2, 9.0, 8.4, 7.8, 8.0, 9.1, 8.6, 8.7],
+          borderColor: HORMEL_RED,
+          backgroundColor: 'rgba(200, 16, 46, 0.1)',
+          fill: true,
+          tension: 0.4,
+          borderWidth: 3,
+          pointRadius: 5,
+          pointBackgroundColor: HORMEL_RED
+        },
+        {
+          label: 'Pork Belly Index (rebased)',
+          data: [100, 108, 118, 125, 122, 118, 110, 105],
+          borderColor: YELLOW,
+          backgroundColor: 'transparent',
+          borderDash: [6, 6],
+          tension: 0.3,
+          borderWidth: 2,
+          yAxisID: 'y1',
+          pointRadius: 3
+        }
+      ]
+    },
+    options: {
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom' },
+        datalabels: { display: false },
+        tooltip: { mode: 'index' }
+      },
+      scales: {
+        x: { grid: { color: '#2a3454' } },
+        y: {
+          grid: { color: '#2a3454' },
+          ticks: { callback: v => v.toFixed(1) + '%' },
+          title: { display: true, text: 'Operating Margin', color: '#a0aac0' }
+        },
+        y1: {
+          position: 'right',
+          grid: { display: false },
+          ticks: { callback: v => v + '' },
+          title: { display: true, text: 'Pork Belly (rebased to 100)', color: '#f59e0b' }
+        }
+      }
+    }
+  });
+
+  // ===== PEER MULTIPLE =====
+  new Chart(document.getElementById('chart-peer-multiple'), {
+    type: 'bar',
+    data: {
+      labels: ['HSY', 'POST', 'KHC', 'MDLZ', 'CPB', 'CAG', 'GIS', 'SJM', 'HRL', 'LW', 'MKC'],
+      datasets: [{
+        label: 'Forward EV/EBITDA (2026E)',
+        data: [13.5, 9.2, 8.5, 12.1, 8.9, 8.3, 9.5, 8.7, 10.2, 8.1, 13.8],
+        backgroundColor: (ctx) => ctx.label === 'HRL' ? HORMEL_RED : 'rgba(160, 170, 192, 0.4)',
+        borderRadius: 6
+      }]
+    },
+    options: {
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        datalabels: {
+          color: '#fff',
+          font: { weight: 700, size: 11 },
+          formatter: v => v + '×',
+          anchor: 'end',
+          align: 'end'
+        }
+      },
+      scales: {
+        x: { grid: { display: false } },
+        y: {
+          grid: { color: '#2a3454' },
+          ticks: { callback: v => v + '×' }
+        }
+      }
+    }
+  });
+
+  // ===== T&M PROGRESS =====
+  new Chart(document.getElementById('chart-tm'), {
+    type: 'bar',
+    data: {
+      labels: ['FY24', 'FY25', 'FY26E (target)'],
+      datasets: [{
+        label: 'Cumulative T&M op income lift',
+        data: [75, 200, 250],
+        backgroundColor: [HORMEL_RED, HORMEL_RED_SOFT, 'rgba(200, 16, 46, 0.4)'],
+        borderRadius: 8
+      }]
+    },
+    options: {
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        datalabels: {
+          color: '#fff',
+          font: { weight: 700, size: 14 },
+          formatter: v => '$' + v + 'M',
+          anchor: 'end',
+          align: 'end'
+        }
+      },
+      scales: {
+        x: { grid: { display: false } },
+        y: {
+          grid: { color: '#2a3454' },
+          ticks: { callback: v => '$' + v + 'M' }
+        }
+      }
+    }
+  });
+
+  // ===== FINANCIALS COMBINED =====
+  new Chart(document.getElementById('chart-financials'), {
+    type: 'bar',
+    data: {
+      labels: ['FY23', 'FY24', 'FY25', 'FY26E', 'FY27E', 'FY28E'],
+      datasets: [
+        {
+          label: 'Revenue $B',
+          data: [12.11, 11.92, 12.10, 12.29, 12.56, 12.85],
+          backgroundColor: 'rgba(200, 16, 46, 0.85)',
+          borderRadius: 6,
+          yAxisID: 'y'
+        },
+        {
+          label: 'EBITDA $B',
+          data: [1.32, 1.32, 1.28, 1.38, 1.48, 1.55],
+          backgroundColor: 'rgba(59, 130, 246, 0.85)',
+          borderRadius: 6,
+          yAxisID: 'y'
+        },
+        {
+          label: 'FCF $B',
+          data: [0.77, 1.01, 0.57, 1.04, 0.93, 0.97],
+          backgroundColor: 'rgba(16, 185, 129, 0.85)',
+          borderRadius: 6,
+          yAxisID: 'y'
+        }
+      ]
+    },
+    options: {
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom' },
+        datalabels: { display: false }
+      },
+      scales: {
+        x: { grid: { display: false } },
+        y: {
+          grid: { color: '#2a3454' },
+          ticks: { callback: v => '$' + v + 'B' }
+        }
+      }
+    }
+  });
+
+  // ===== EPS TRAJECTORY =====
+  new Chart(document.getElementById('chart-eps'), {
+    type: 'line',
+    data: {
+      labels: ['FY20', 'FY21', 'FY22', 'FY23', 'FY24', 'FY25', 'FY26E', 'FY27E', 'FY28E'],
+      datasets: [
+        {
+          label: 'Adj EPS',
+          data: [1.66, 1.81, 1.82, 1.61, 1.58, 1.37, 1.48, 1.58, 1.65],
+          borderColor: HORMEL_RED,
+          backgroundColor: 'rgba(200, 16, 46, 0.15)',
+          fill: true,
+          tension: 0.3,
+          borderWidth: 3,
+          pointRadius: 5,
+          pointBackgroundColor: HORMEL_RED
+        },
+        {
+          label: 'Initial guidance midpoint',
+          data: [1.78, 1.93, 1.92, 1.84, 1.80, 1.62, 1.47, null, null],
+          borderColor: YELLOW,
+          backgroundColor: 'transparent',
+          borderDash: [4, 4],
+          tension: 0.3,
+          borderWidth: 2,
+          pointRadius: 4
+        }
+      ]
+    },
+    options: {
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom' },
+        datalabels: { display: false }
+      },
+      scales: {
+        x: { grid: { color: '#2a3454' } },
+        y: {
+          grid: { color: '#2a3454' },
+          ticks: { callback: v => '$' + v.toFixed(2) }
+        }
+      }
+    }
+  });
+
+  // ===== MARGINS =====
+  new Chart(document.getElementById('chart-margins'), {
+    type: 'line',
+    data: {
+      labels: ['FY23', 'FY24', 'FY25', 'FY26E', 'FY27E', 'FY28E'],
+      datasets: [
+        {
+          label: 'Gross Margin %',
+          data: [16.8, 17.0, 15.7, 16.0, 16.7, 17.2],
+          borderColor: HORMEL_RED,
+          backgroundColor: 'transparent',
+          tension: 0.3,
+          borderWidth: 3
+        },
+        {
+          label: 'EBITDA Margin %',
+          data: [10.9, 11.1, 10.6, 10.8, 11.3, 11.5],
+          borderColor: BLUE,
+          backgroundColor: 'transparent',
+          tension: 0.3,
+          borderWidth: 3
+        },
+        {
+          label: 'Operating Margin %',
+          data: [8.8, 9.6, 8.4, 8.6, 9.1, 9.3],
+          borderColor: GREEN,
+          backgroundColor: 'transparent',
+          tension: 0.3,
+          borderWidth: 3
+        }
+      ]
+    },
+    options: {
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom' },
+        datalabels: { display: false }
+      },
+      scales: {
+        x: { grid: { color: '#2a3454' } },
+        y: {
+          grid: { color: '#2a3454' },
+          ticks: { callback: v => v.toFixed(1) + '%' }
+        }
+      }
+    }
+  });
+
+  // ===== DIVIDEND HISTORY =====
+  new Chart(document.getElementById('chart-dividend'), {
+    type: 'line',
+    data: {
+      labels: ['FY15', 'FY16', 'FY17', 'FY18', 'FY19', 'FY20', 'FY21', 'FY22', 'FY23', 'FY24', 'FY25', 'FY26'],
+      datasets: [{
+        label: 'Annual Dividend per Share',
+        data: [0.50, 0.58, 0.68, 0.75, 0.84, 0.93, 0.98, 1.04, 1.10, 1.13, 1.16, 1.17],
+        borderColor: HORMEL_RED,
+        backgroundColor: 'rgba(200, 16, 46, 0.2)',
+        fill: true,
+        tension: 0.4,
+        borderWidth: 3,
+        pointRadius: 4,
+        pointBackgroundColor: HORMEL_RED
+      }]
+    },
+    options: {
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        datalabels: { display: false }
+      },
+      scales: {
+        x: { grid: { display: false } },
+        y: {
+          grid: { color: '#2a3454' },
+          ticks: { callback: v => '$' + v.toFixed(2) }
+        }
+      }
+    }
+  });
+
+  // ===== P/E HISTORY =====
+  new Chart(document.getElementById('chart-pe'), {
+    type: 'line',
+    data: {
+      labels: ['2016', '2017', '2018', '2019', '2020', '2021', '2022', '2023', '2024', '2025', '2026'],
+      datasets: [
+        {
+          label: 'Forward P/E',
+          data: [22, 24, 23, 22, 26, 28, 25, 22, 19, 18, 15.6],
+          borderColor: HORMEL_RED,
+          backgroundColor: 'rgba(200, 16, 46, 0.15)',
+          fill: true,
+          tension: 0.4,
+          borderWidth: 3,
+          pointRadius: 4
+        },
+        {
+          label: '10-yr avg (22.5×)',
+          data: [22.5, 22.5, 22.5, 22.5, 22.5, 22.5, 22.5, 22.5, 22.5, 22.5, 22.5],
+          borderColor: YELLOW,
+          backgroundColor: 'transparent',
+          borderDash: [6, 6],
+          borderWidth: 2,
+          pointRadius: 0
+        }
+      ]
+    },
+    options: {
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom' },
+        datalabels: { display: false }
+      },
+      scales: {
+        x: { grid: { display: false } },
+        y: {
+          grid: { color: '#2a3454' },
+          ticks: { callback: v => v + '×' }
+        }
+      }
+    }
+  });
+
+  // ===== PRECEDENT M&A =====
+  new Chart(document.getElementById('chart-precedent'), {
+    type: 'bar',
+    data: {
+      labels: ['HRL/Planters', 'Conagra/Pinnacle', 'Campbell/Snyder-Lance', 'General Mills/Blue Buffalo'],
+      datasets: [{
+        label: 'EV/EBITDA at acquisition',
+        data: [15.2, 15.8, 21.4, 25.1],
+        backgroundColor: [HORMEL_RED, BLUE, PURPLE, GREEN],
+        borderRadius: 6
+      }]
+    },
+    options: {
+      maintainAspectRatio: false,
+      indexAxis: 'y',
+      plugins: {
+        legend: { display: false },
+        datalabels: {
+          color: '#fff',
+          font: { weight: 700 },
+          formatter: v => v + '×',
+          anchor: 'end',
+          align: 'end'
+        }
+      },
+      scales: {
+        x: {
+          grid: { color: '#2a3454' },
+          ticks: { callback: v => v + '×' }
+        },
+        y: { grid: { display: false } }
+      }
+    }
+  });
+
+  // ===== PROTEIN TREND =====
+  new Chart(document.getElementById('chart-protein-trend'), {
+    type: 'line',
+    data: {
+      labels: ['2022', '2023', '2024', '2025'],
+      datasets: [{
+        label: '% trying to consume more protein',
+        data: [59, 67, 71, 70],
+        borderColor: GREEN,
+        backgroundColor: 'rgba(16, 185, 129, 0.2)',
+        fill: true,
+        tension: 0.4,
+        borderWidth: 3,
+        pointRadius: 6,
+        pointBackgroundColor: GREEN
+      }]
+    },
+    options: {
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        datalabels: {
+          color: '#fff',
+          font: { weight: 700 },
+          formatter: v => v + '%',
+          anchor: 'end',
+          align: 'top',
+          offset: 8
+        }
+      },
+      scales: {
+        x: { grid: { color: '#2a3454' } },
+        y: {
+          grid: { color: '#2a3454' },
+          ticks: { callback: v => v + '%' },
+          min: 50, max: 75
+        }
+      }
+    }
+  });
+
+  // ===== HIGH PROTEIN ADOPTION =====
+  new Chart(document.getElementById('chart-highprotein'), {
+    type: 'bar',
+    data: {
+      labels: ['2018', '2023', '2024', '2025'],
+      datasets: [{
+        label: '% on high-protein diet',
+        data: [4, 18, 21, 23],
+        backgroundColor: HORMEL_RED,
+        borderRadius: 6
+      }]
+    },
+    options: {
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        datalabels: {
+          color: '#fff',
+          font: { weight: 700, size: 14 },
+          formatter: v => v + '%',
+          anchor: 'end',
+          align: 'end'
+        }
+      },
+      scales: {
+        x: { grid: { display: false } },
+        y: {
+          grid: { color: '#2a3454' },
+          ticks: { callback: v => v + '%' }
+        }
+      }
+    }
+  });
+
+  // ===== COST DRIVER INTERACTIVE =====
+  const costData = {
+    pork: {
+      title: 'Pork — the biggest single input',
+      meta: '~45% of input costs · Belly +25% YoY · Trim +20% YoY · Cutout +10% YoY',
+      body: 'Pork is Hormel\'s largest raw material exposure — bellies (for bacon, SPAM), trim (for sausages, prepared meats), and primal cuts. The company manages exposure via long-term supply agreements, forward contracts, and spot purchases, but cannot eliminate volatility. PRRS (Porcine Reproductive and Respiratory Syndrome) re-emerged in winter 2025-26, harming piglets and constraining summer 2026 supply. USDA reported 1Q26 farrowing −1.5% Y/Y. JPMorgan flagged this as a key reason for downgrading the stock in April 2026.',
+      trend: '↑ Belly +25% / Trim +20% YoY (FY25)',
+      trendClass: 'up'
+    },
+    nonmeat: {
+      title: 'Non-Meat — primarily nuts',
+      meta: '~20% of input costs · Peanuts elevated · Tree nuts elevated',
+      body: 'The Planters franchise (acquired 2021 for $3.4B) and Skippy peanut butter brand drove non-meat input cost growth into a major P&L line. Peanut and tree-nut cost inflation in 2024-2025 was severe — Hormel doesn\'t disclose specific figures but management called it "significant" pressure. The Little Rock, AR Skippy facility had a fire in late 2025 that disrupted Q4 FY25 supply; production fully restored by Q1 FY26. Hormel exited certain low-margin private-label snack nuts to refocus on flagship Planters.',
+      trend: '↑ Elevated; magnitude undisclosed',
+      trendClass: 'up'
+    },
+    beef: {
+      title: 'Beef — herd cycle pressure',
+      meta: '~15% of input costs · Beef +20% YoY · Decade-high cattle prices',
+      body: 'US cattle herd is structurally low — beef prices ended 2025 nearly +20% Y/Y. This impacts Hormel\'s deli meats (Columbus, Hormel) and refrigerated prepared meals. Unlike turkey (vertically integrated) or pork (long supply agreements), beef is mostly purchased on spot/short-term contracts — meaning the inflation flows quickly into COGS. Multi-year cycle: cattle herd rebuild takes years, so beef inflation is structural rather than transient. Consumers also responding by trading from beef into chicken/turkey/pork — a relative tailwind for Jennie-O.',
+      trend: '↑ +20% YoY · Multi-year cycle',
+      trendClass: 'up'
+    },
+    turkey: {
+      title: 'Turkey — mostly vertically integrated',
+      meta: '~15% of input costs · Hormel raises most turkeys in-house',
+      body: 'Critical structural insight: Hormel owns ~160 turkey farms (mostly Minnesota / Wisconsin) and operates 5 turkey processing plants. Because turkey is largely raised in-house, Hormel\'s exposure is to grain/feed and fuel costs — NOT to open-market turkey meat prices. This is why Hormel divested the whole-bird (hen) operation in April 2026 — that part wasn\'t value-added enough to justify the commodity volatility. The Jennie-O value-added portfolio (ground turkey, deli, sausages) remains. Whole hen prices are at decade highs, meaning the divestiture occurs at industry upcycle peak (the JPMorgan bear concern).',
+      trend: '~ Mostly hedged via in-house production',
+      trendClass: 'flat'
+    },
+    other: {
+      title: 'Other inputs &amp; freight',
+      meta: '~5% of input costs · Refrigerated freight surging Q1 FY26',
+      body: 'Includes packaging, supplies, freight, fuel, energy, and ancillary inputs. The standout pressure point: refrigerated transport rates jumped late Q1 FY26 due to driver shortages and severe weather. Carriers reportedly not honoring contracted rates, forcing Hormel to use spot rates which directly hit P&L. JPMorgan flagged this as a major incremental headwind in their April 2026 downgrade — refrigerated rate-per-mile is at multi-year highs. Hedges on diesel partially offset fuel surcharge increases. Tariffs on supplies, steel, and aluminum cost $25-35M in FY26.',
+      trend: '↑ Freight rates surging late Q1 FY26',
+      trendClass: 'up'
+    }
+  };
+
+  document.querySelectorAll('.cost-bar').forEach(bar => {
+    bar.addEventListener('click', () => {
+      document.querySelectorAll('.cost-bar').forEach(b => b.classList.remove('active'));
+      bar.classList.add('active');
+      const key = bar.dataset.cost;
+      const data = costData[key];
+      document.getElementById('cost-title').textContent = data.title;
+      document.getElementById('cost-meta').textContent = data.meta;
+      document.getElementById('cost-body').textContent = data.body;
+      const trend = document.getElementById('cost-trend');
+      trend.className = 'cost-trend ' + data.trendClass;
+      trend.textContent = data.trend;
+    });
+  });
+
+  // ===== LEAFLET MAP =====
+  const map = L.map('footprint-map', {
+    center: [25, 5],
+    zoom: 2,
+    zoomControl: true,
+    scrollWheelZoom: false
+  });
+
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+    attribution: '© OpenStreetMap © CARTO',
+    subdomains: 'abcd',
+    maxZoom: 19
+  }).addTo(map);
+
+  const sites = [
+    // US Production Hubs
+    { lat: 43.66, lng: -92.97, name: 'Austin, MN', desc: 'HQ &amp; Flagship Plant', type: 'hq', detail: 'Headquarters. Founded 1891 by George A. Hormel. SPAM origin. Largest Hormel production facility.' },
+    { lat: 42.50, lng: -89.04, name: 'Beloit, WI', desc: 'Jennie-O Turkey', type: 'plant', detail: 'Major Jennie-O turkey processing facility. Recently restructured operations.' },
+    { lat: 41.30, lng: -95.86, name: 'Knoxville, IA', desc: 'Production', type: 'plant', detail: 'Pork processing and prepared foods.' },
+    { lat: 33.74, lng: -84.39, name: 'Atlanta, GA', desc: 'Production', type: 'plant', detail: 'Foodservice products distribution.' },
+    { lat: 43.07, lng: -94.23, name: 'Algona, IA', desc: 'Pork processing', type: 'plant', detail: 'Pork processing facility.' },
+    { lat: 37.96, lng: -121.31, name: 'Stockton, CA', desc: 'West Coast plant', type: 'plant', detail: 'West Coast production hub.' },
+    { lat: 36.10, lng: -79.44, name: 'Burlington, NC', desc: 'Production', type: 'plant', detail: 'Eastern production facility.' },
+    { lat: 34.75, lng: -92.27, name: 'Little Rock, AR', desc: 'Skippy peanut butter', type: 'plant', detail: 'Skippy peanut butter facility. Fire late 2025; fully restored Q1 FY26.' },
+    { lat: 40.00, lng: -75.16, name: 'Philadelphia, PA', desc: 'Foodservice distribution', type: 'plant', detail: 'East Coast distribution hub.' },
+    // International Operations
+    { lat: 31.23, lng: 121.47, name: 'Shanghai, China', desc: '30-year operations', type: 'intl', detail: '30-year presence in China. New meat-snacking facility under construction. Strong growth driver.' },
+    { lat: -6.21, lng: 106.85, name: 'Jakarta, Indonesia', desc: 'Garudafood JV', type: 'intl', detail: 'PT Garudafood Putra Putri Jaya Tbk — 29.18% minority investment acquired 2022. Distribution across Southeast Asia.' },
+    { lat: 14.60, lng: 120.98, name: 'Manila, Philippines', desc: 'Purefoods JV (40%)', type: 'intl', detail: 'The Purefoods–Hormel Company. 40% ownership. Long-running joint venture in packaged meats.' },
+    { lat: 35.69, lng: 139.69, name: 'Tokyo, Japan', desc: 'SPAM exports', type: 'export', detail: 'SPAM musubi reached 100M units sold at FamilyMart Japan within 3 years. Cultural moment.' },
+    { lat: 26.21, lng: 127.68, name: 'Okinawa, Japan', desc: 'Okinawa Hormel (26%)', type: 'intl', detail: 'Joint venture. SPAM strong in Okinawan cuisine.' },
+    { lat: -23.55, lng: -46.63, name: 'São Paulo, Brazil', desc: 'Ceratti operations', type: 'intl', detail: 'Brazilian charcuterie operations. Faces competitive pressure but stable environment.' }
+  ];
+
+  function getMarkerStyle(type) {
+    const styles = {
+      hq: { color: '#c8102e', radius: 12, fillOpacity: 0.9 },
+      plant: { color: '#3b82f6', radius: 8, fillOpacity: 0.8 },
+      intl: { color: '#10b981', radius: 10, fillOpacity: 0.8 },
+      export: { color: '#f59e0b', radius: 8, fillOpacity: 0.8 }
+    };
+    return styles[type] || styles.plant;
+  }
+
+  sites.forEach(site => {
+    const style = getMarkerStyle(site.type);
+    L.circleMarker([site.lat, site.lng], {
+      color: style.color,
+      fillColor: style.color,
+      fillOpacity: style.fillOpacity,
+      radius: style.radius,
+      weight: 2
+    })
+    .addTo(map)
+    .bindPopup(`<strong>${site.name}</strong><br>${site.desc}<br><br>${site.detail}`);
+  });
+
+  // Legend
+  const legend = L.control({ position: 'bottomright' });
+  legend.onAdd = function() {
+    const div = L.DomUtil.create('div', 'leaflet-popup-content-wrapper');
+    div.style.padding = '10px 14px';
+    div.style.fontSize = '12px';
+    div.style.lineHeight = '1.6';
+    div.innerHTML = `
+      <div style="font-weight: 700; margin-bottom: 6px; color: var(--text-primary);">Footprint legend</div>
+      <div><span style="display:inline-block;width:10px;height:10px;background:#c8102e;border-radius:50%;margin-right:6px;"></span>HQ / Flagship</div>
+      <div><span style="display:inline-block;width:10px;height:10px;background:#3b82f6;border-radius:50%;margin-right:6px;"></span>US Production</div>
+      <div><span style="display:inline-block;width:10px;height:10px;background:#10b981;border-radius:50%;margin-right:6px;"></span>International JV</div>
+      <div><span style="display:inline-block;width:10px;height:10px;background:#f59e0b;border-radius:50%;margin-right:6px;"></span>Export Market</div>
+    `;
+    return div;
+  };
+  legend.addTo(map);
+</script>
+
+</body>
+</html>
