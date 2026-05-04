@@ -10,9 +10,6 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 
 <style>
@@ -2067,27 +2064,24 @@
   </div>
 </footer>
 
-<!-- ============= TRADINGVIEW WIDGET ============= -->
-<script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
+<!-- ============= LIBRARIES & SCRIPTS ============= -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
 <script>
-  // ===== TRADINGVIEW WIDGET =====
-  new TradingView.widget({
-    "width": "100%",
-    "height": "100%",
-    "symbol": "NYSE:HRL",
-    "interval": "D",
-    "timezone": "America/New_York",
-    "theme": "dark",
-    "style": "1",
-    "locale": "en",
-    "toolbar_bg": "#1a2236",
-    "enable_publishing": false,
-    "hide_side_toolbar": false,
-    "allow_symbol_change": true,
-    "studies": ["MASimple@tv-basicstudies"],
-    "container_id": "tradingview-widget"
-  });
+document.addEventListener('DOMContentLoaded', function() {
+
+  function safeChart(id, fn) {
+    try {
+      const el = document.getElementById(id);
+      if (!el) { console.warn('Canvas not found:', id); return; }
+      if (typeof Chart === 'undefined') { console.error('Chart.js not loaded'); return; }
+      fn(el);
+    } catch (e) {
+      console.error('Chart failed:', id, e);
+    }
+  }
 
   // ===== ANIMATED COUNTERS =====
   function animateCounter(el) {
@@ -2118,11 +2112,15 @@
   document.querySelectorAll('.counter').forEach(el => observer.observe(el));
 
   // ===== CHART.JS DEFAULTS =====
-  Chart.defaults.color = '#a0aac0';
-  Chart.defaults.borderColor = '#2a3454';
-  Chart.defaults.font.family = "'Inter', sans-serif";
-  Chart.defaults.font.size = 12;
-  if (window.ChartDataLabels) Chart.register(window.ChartDataLabels);
+  if (typeof Chart !== 'undefined') {
+    Chart.defaults.color = '#a0aac0';
+    Chart.defaults.borderColor = '#2a3454';
+    Chart.defaults.font.family = "'Inter', sans-serif";
+    Chart.defaults.font.size = 12;
+    if (window.ChartDataLabels) {
+      try { Chart.register(window.ChartDataLabels); } catch(e) { console.warn('Datalabels plugin failed', e); }
+    }
+  }
 
   const HORMEL_RED = '#c8102e';
   const HORMEL_RED_SOFT = '#ff3854';
@@ -2134,7 +2132,7 @@
   const PINK = '#ec4899';
 
   // ===== SEGMENT REVENUE PIE =====
-  new Chart(document.getElementById('chart-segment-rev'), {
+  safeChart('chart-segment-rev', (el) => new Chart(el, {
     type: 'doughnut',
     data: {
       labels: ['Retail', 'Foodservice', 'International'],
@@ -2166,10 +2164,10 @@
         }
       }
     }
-  });
+  }));
 
   // ===== Q1 FY26 SEGMENT PROFIT =====
-  new Chart(document.getElementById('chart-segment-profit'), {
+  safeChart('chart-segment-profit', (el) => new Chart(el, {
     type: 'bar',
     data: {
       labels: ['Foodservice', 'International', 'Retail'],
@@ -2206,10 +2204,10 @@
         y: { grid: { display: false } }
       }
     }
-  });
+  }));
 
   // ===== M&A TIMELINE =====
-  new Chart(document.getElementById('chart-ma'), {
+  safeChart('chart-ma', (el) => new Chart(el, {
     type: 'bar',
     data: {
       labels: ['Skippy 2013', 'CytoSport 2014', 'Applegate 2015', 'Fontanini 2017', 'Columbus 2017', 'Planters 2021', 'Justin\'s 2025 (sold)', 'Whole Turkey 2026 (sold)'],
@@ -2245,10 +2243,10 @@
         }
       }
     }
-  });
+  }));
 
   // ===== REVENUE TREND =====
-  new Chart(document.getElementById('chart-rev-trend'), {
+  safeChart('chart-rev-trend', (el) => new Chart(el, {
     type: 'bar',
     data: {
       labels: ['FY23', 'FY24', 'FY25', 'FY26E', 'FY27E', 'FY28E'],
@@ -2283,10 +2281,10 @@
         }
       }
     }
-  });
+  }));
 
   // ===== Q1 FY26 PRICING VS VOL =====
-  new Chart(document.getElementById('chart-pricing-vol'), {
+  safeChart('chart-pricing-vol', (el) => new Chart(el, {
     type: 'bar',
     data: {
       labels: ['Retail', 'Foodservice', 'International', 'Total HRL'],
@@ -2327,10 +2325,10 @@
         }
       }
     }
-  });
+  }));
 
   // ===== MARGIN BRIDGE =====
-  new Chart(document.getElementById('chart-margin-bridge'), {
+  safeChart('chart-margin-bridge', (el) => new Chart(el, {
     type: 'line',
     data: {
       labels: ['Q1 FY25', 'Q2 FY25', 'Q3 FY25', 'Q4 FY25', 'Q1 FY26', 'Q2 FY26E', 'Q3 FY26E', 'Q4 FY26E'],
@@ -2381,10 +2379,10 @@
         }
       }
     }
-  });
+  }));
 
   // ===== PEER MULTIPLE =====
-  new Chart(document.getElementById('chart-peer-multiple'), {
+  safeChart('chart-peer-multiple', (el) => new Chart(el, {
     type: 'bar',
     data: {
       labels: ['HSY', 'POST', 'KHC', 'MDLZ', 'CPB', 'CAG', 'GIS', 'SJM', 'HRL', 'LW', 'MKC'],
@@ -2415,10 +2413,10 @@
         }
       }
     }
-  });
+  }));
 
   // ===== T&M PROGRESS =====
-  new Chart(document.getElementById('chart-tm'), {
+  safeChart('chart-tm', (el) => new Chart(el, {
     type: 'bar',
     data: {
       labels: ['FY24', 'FY25', 'FY26E (target)'],
@@ -2449,10 +2447,10 @@
         }
       }
     }
-  });
+  }));
 
   // ===== FINANCIALS COMBINED =====
-  new Chart(document.getElementById('chart-financials'), {
+  safeChart('chart-financials', (el) => new Chart(el, {
     type: 'bar',
     data: {
       labels: ['FY23', 'FY24', 'FY25', 'FY26E', 'FY27E', 'FY28E'],
@@ -2494,10 +2492,10 @@
         }
       }
     }
-  });
+  }));
 
   // ===== EPS TRAJECTORY =====
-  new Chart(document.getElementById('chart-eps'), {
+  safeChart('chart-eps', (el) => new Chart(el, {
     type: 'line',
     data: {
       labels: ['FY20', 'FY21', 'FY22', 'FY23', 'FY24', 'FY25', 'FY26E', 'FY27E', 'FY28E'],
@@ -2539,10 +2537,10 @@
         }
       }
     }
-  });
+  }));
 
   // ===== MARGINS =====
-  new Chart(document.getElementById('chart-margins'), {
+  safeChart('chart-margins', (el) => new Chart(el, {
     type: 'line',
     data: {
       labels: ['FY23', 'FY24', 'FY25', 'FY26E', 'FY27E', 'FY28E'],
@@ -2587,10 +2585,10 @@
         }
       }
     }
-  });
+  }));
 
   // ===== DIVIDEND HISTORY =====
-  new Chart(document.getElementById('chart-dividend'), {
+  safeChart('chart-dividend', (el) => new Chart(el, {
     type: 'line',
     data: {
       labels: ['FY15', 'FY16', 'FY17', 'FY18', 'FY19', 'FY20', 'FY21', 'FY22', 'FY23', 'FY24', 'FY25', 'FY26'],
@@ -2620,10 +2618,10 @@
         }
       }
     }
-  });
+  }));
 
   // ===== P/E HISTORY =====
-  new Chart(document.getElementById('chart-pe'), {
+  safeChart('chart-pe', (el) => new Chart(el, {
     type: 'line',
     data: {
       labels: ['2016', '2017', '2018', '2019', '2020', '2021', '2022', '2023', '2024', '2025', '2026'],
@@ -2663,10 +2661,10 @@
         }
       }
     }
-  });
+  }));
 
   // ===== PRECEDENT M&A =====
-  new Chart(document.getElementById('chart-precedent'), {
+  safeChart('chart-precedent', (el) => new Chart(el, {
     type: 'bar',
     data: {
       labels: ['HRL/Planters', 'Conagra/Pinnacle', 'Campbell/Snyder-Lance', 'General Mills/Blue Buffalo'],
@@ -2698,10 +2696,10 @@
         y: { grid: { display: false } }
       }
     }
-  });
+  }));
 
   // ===== PROTEIN TREND =====
-  new Chart(document.getElementById('chart-protein-trend'), {
+  safeChart('chart-protein-trend', (el) => new Chart(el, {
     type: 'line',
     data: {
       labels: ['2022', '2023', '2024', '2025'],
@@ -2739,10 +2737,10 @@
         }
       }
     }
-  });
+  }));
 
   // ===== HIGH PROTEIN ADOPTION =====
-  new Chart(document.getElementById('chart-highprotein'), {
+  safeChart('chart-highprotein', (el) => new Chart(el, {
     type: 'bar',
     data: {
       labels: ['2018', '2023', '2024', '2025'],
@@ -2773,7 +2771,7 @@
         }
       }
     }
-  });
+  }));
 
   // ===== COST DRIVER INTERACTIVE =====
   const costData = {
@@ -2830,6 +2828,8 @@
   });
 
   // ===== LEAFLET MAP =====
+  try {
+  if (typeof L === 'undefined') throw new Error('Leaflet not loaded');
   const map = L.map('footprint-map', {
     center: [25, 5],
     zoom: 2,
@@ -2903,6 +2903,48 @@
     return div;
   };
   legend.addTo(map);
+  } catch (e) {
+    console.error('Leaflet map failed:', e);
+    const mapEl = document.getElementById('footprint-map');
+    if (mapEl) {
+      mapEl.innerHTML = '<div style="padding:40px;text-align:center;color:#a0aac0;">Map failed to load. See console for details.</div>';
+    }
+  }
+
+  // ===== TRADINGVIEW WIDGET (loaded last so failure doesn't break charts) =====
+  const tvScript = document.createElement('script');
+  tvScript.src = 'https://s3.tradingview.com/tv.js';
+  tvScript.onload = function() {
+    try {
+      new TradingView.widget({
+        "width": "100%",
+        "height": "100%",
+        "symbol": "NYSE:HRL",
+        "interval": "D",
+        "timezone": "America/New_York",
+        "theme": "dark",
+        "style": "1",
+        "locale": "en",
+        "toolbar_bg": "#1a2236",
+        "enable_publishing": false,
+        "hide_side_toolbar": false,
+        "allow_symbol_change": true,
+        "studies": ["MASimple@tv-basicstudies"],
+        "container_id": "tradingview-widget"
+      });
+    } catch (e) {
+      console.error('TradingView widget failed:', e);
+    }
+  };
+  tvScript.onerror = function() {
+    const tvEl = document.getElementById('tradingview-widget');
+    if (tvEl) {
+      tvEl.innerHTML = '<div style="padding:40px;text-align:center;color:#a0aac0;">TradingView chart unavailable. <a href="https://www.tradingview.com/symbols/NYSE-HRL/" target="_blank" style="color:#ff3854;">View on TradingView →</a></div>';
+    }
+  };
+  document.head.appendChild(tvScript);
+
+}); // END DOMContentLoaded
 </script>
 
 </body>
