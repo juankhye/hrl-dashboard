@@ -2174,7 +2174,10 @@ document.addEventListener('DOMContentLoaded', function() {
       datasets: [{
         label: 'Q1 FY26 segment profit YoY change',
         data: [12.8, 9.9, -19.3],
-        backgroundColor: (ctx) => ctx.parsed.y >= 0 ? GREEN : RED,
+        backgroundColor: (ctx) => {
+          const v = ctx.dataset.data[ctx.dataIndex];
+          return v >= 0 ? GREEN : RED;
+        },
         borderRadius: 8
       }]
     },
@@ -2188,11 +2191,14 @@ document.addEventListener('DOMContentLoaded', function() {
           font: { weight: 700 },
           formatter: v => (v > 0 ? '+' : '') + v + '%',
           anchor: 'end',
-          align: (ctx) => ctx.parsed.x >= 0 ? 'end' : 'start'
+          align: (ctx) => {
+            const v = ctx.dataset.data[ctx.dataIndex];
+            return v >= 0 ? 'end' : 'start';
+          }
         },
         tooltip: {
           callbacks: {
-            label: (ctx) => `Profit: ${ctx.parsed.x > 0 ? '+' : ''}${ctx.parsed.x}%`
+            label: (ctx) => `Profit: ${ctx.raw > 0 ? '+' : ''}${ctx.raw}%`
           }
         }
       },
@@ -2214,7 +2220,10 @@ document.addEventListener('DOMContentLoaded', function() {
       datasets: [{
         label: 'Deal value $M',
         data: [700, 444, 775, 425, 857, 3350, -125, -250],
-        backgroundColor: (ctx) => ctx.parsed.y >= 0 ? HORMEL_RED : RED,
+        backgroundColor: (ctx) => {
+          const v = ctx.dataset.data[ctx.dataIndex];
+          return v >= 0 ? HORMEL_RED : RED;
+        },
         borderRadius: 6
       }]
     },
